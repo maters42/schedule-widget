@@ -1,0 +1,849 @@
+package com.astra.schedule
+
+import android.app.TimePickerDialog
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.astra.schedule.data.Lesson
+import com.astra.schedule.data.ScheduleRepository
+import com.astra.schedule.ui.LessonAdapter
+import com.astra.schedule.util.ScheduleParser
+import com.astra.schedule.util.TimeUtils
+import com.astra.schedule.util.XlsxReader
+import com.astra.schedule.util.XlsxScheduleMapper
+import com.astra.schedule.widget.WidgetUpdater
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var adapter: LessonAdapter
+    private lateinit var emptyView: View
+    private lateinit var dayChips: ChipGroup
+    private lateinit var headerSubtitle: TextView
+    private lateinit var btnWeek: MaterialButton
+    private lateinit var btnGroup: MaterialButton
+    private val chipViews = mutableListOf<Chip>()
+    private var selectedDay = TimeUtils.todayIsoDay()
+
+    private val lessonTypes = arrayOf("Лекция", "Практика", "Лабораторная", "Семинар", "Зачёт", "Экзамен")
+
+    // -------- состояние вкладки «Импорт»
+    private lateinit var pageSchedule: View
+    private lateinit var pageImport: View
+    private lateinit var cardFile: MaterialCardView
+    private lateinit var txtFileName: TextView
+    private lateinit var spinnerSheet: Spinner
+    private lateinit var groupMode: RadioGroup
+    private lateinit var gridConfig: View
+    private lateinit var rowsConfig: View
+    private lateinit var tableConfig: LinearLayout
+    private lateinit var spinnerDayRow: Spinner
+    private lateinit var spinnerTimeCol: Spinner
+    private lateinit var spinnerDayCol: Spinner
+    private lateinit var spinnerTimeRow: Spinner
+    private lateinit var txtPreview: TextView
+    private lateinit var lblPreview: TextView
+    private lateinit var btnDetect: MaterialButton
+    private lateinit var txtResult: TextView
+    private lateinit var resultActions: View
+
+    private var importFile: File? = null
+    private var importSheets: List<String> = emptyList()
+    private var importRows: List<List<String>> = emptyList()
+    private val columnSpinners = linkedMapOf<String, Spinner>()
+    private var lastLessons: List<Lesson> = emptyList()
+    private var suppressAuto = false
+
+    private val pickXlsx = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) loadXlsx(uri)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+
+        headerSubtitle = findViewById(R.id.header_subtitle)
+        emptyView = findViewById(R.id.empty_view)
+        dayChips = findViewById(R.id.day_chips)
+
+        adapter = LessonAdapter(
+            onClick = { showLessonDialog(it) },
+            onLongClick = { confirmDelete(it) }
+        )
+        findViewById<RecyclerView>(R.id.lesson_list).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = this@MainActivity.adapter
+        }
+
+        findViewById<ExtendedFloatingActionButton>(R.id.fab).setOnClickListener {
+            showLessonDialog(null)
+        }
+
+        bindImportPage()
+        bindBottomNav()
+        setupWeekBar()
+
+        buildDayChips()
+        refresh()
+        updateWidget()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    // ============================================================ Навигация
+
+    private fun bindBottomNav() {
+        val nav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
+        pageSchedule = findViewById(R.id.page_schedule)
+        pageImport = findViewById(R.id.page_import)
+        nav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_schedule -> {
+                    showPage(import = false)
+                    true
+                }
+                R.id.nav_import -> {
+                    showPage(import = true)
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun showPage(import: Boolean) {
+        pageSchedule.visibility = if (import) View.GONE else View.VISIBLE
+        pageImport.visibility = if (import) View.VISIBLE else View.GONE
+    }
+
+    // ============================================================ Расписание
+
+    private fun setupWeekBar() {
+        btnWeek = findViewById(R.id.btn_week)
+        btnGroup = findViewById(R.id.btn_group)
+        btnWeek.setOnClickListener { cycleWeek() }
+        btnGroup.setOnClickListener { pickGroup() }
+        updateWeekBar()
+    }
+
+    private fun updateWeekBar() {
+        ScheduleRepository.setDefaultAnchorIfMissing(this)
+        val week = ScheduleRepository.activeWeek(this)
+        btnWeek.text = if (ScheduleRepository.isAutoWeek(this)) "Неделя $week · авто" else "Неделя $week"
+        val group = ScheduleRepository.activeGroup(this)
+        btnGroup.text = if (group.isBlank()) "Все группы" else group
+    }
+
+    private fun cycleWeek() {
+        val next = when (ScheduleRepository.weekOverride(this)) {
+            0 -> 1
+            1 -> 2
+            else -> 0
+        }
+        ScheduleRepository.setWeekOverride(this, next)
+        updateWeekBar()
+        refresh()
+        updateWidget()
+    }
+
+    private fun pickGroup() {
+        val groups = ScheduleRepository.groups(this)
+        val items = mutableListOf("Все группы")
+        items.addAll(groups)
+        val current = ScheduleRepository.activeGroup(this)
+        val checked = items.indexOf(current).coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Группа")
+            .setSingleChoiceItems(items.toTypedArray(), checked) { dialog, which ->
+                ScheduleRepository.setActiveGroup(this, if (which == 0) "" else items[which])
+                dialog.dismiss()
+                updateWeekBar()
+                refresh()
+                updateWidget()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun buildDayChips() {
+        dayChips.removeAllViews()
+        chipViews.clear()
+        dayChips.isSingleSelection = true
+
+        for (day in 1..7) {
+            val chip = Chip(this).apply {
+                isCheckable = true
+                isClickable = true
+                isChipIconVisible = false
+                isCheckedIconVisible = false
+                chipStrokeWidth = dp(1f)
+                chipStrokeColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_stroke)
+                chipBackgroundColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_bg)
+                setTextColor(ContextCompat.getColorStateList(this@MainActivity, R.color.chip_text))
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setEnsureMinTouchTargetSize(false)
+                chipMinHeight = dp(38f)
+                text = TimeUtils.dayName(day, short = true)
+                setOnClickListener {
+                    selectedDay = day
+                    refresh()
+                }
+            }
+            dayChips.addView(chip)
+            chipViews.add(chip)
+        }
+        chipViews.getOrNull(selectedDay - 1)?.isChecked = true
+    }
+
+    private fun refresh() {
+        updateWeekBar()
+        val week = ScheduleRepository.activeWeek(this)
+        val group = ScheduleRepository.activeGroup(this)
+        val all = ScheduleRepository.load(this)
+        fun visible(l: Lesson): Boolean {
+            if (l.week != 0 && l.week != week) return false
+            if (group.isNotBlank() && l.group.isNotBlank() && l.group != group) return false
+            return true
+        }
+        val shown = all.filter { visible(it) }
+        val counts = (1..7).associateWith { day -> shown.count { it.day == day } }
+
+        chipViews.forEachIndexed { index, chip ->
+            val day = index + 1
+            val count = counts[day] ?: 0
+            chip.text = if (count > 0) {
+                "${TimeUtils.dayName(day, short = true)} · $count"
+            } else {
+                TimeUtils.dayName(day, short = true)
+            }
+            val shouldCheck = day == selectedDay
+            if (chip.isChecked != shouldCheck) chip.isChecked = shouldCheck
+        }
+
+        val lessons = shown.filter { it.day == selectedDay }.sortedBy { it.startMin }
+        adapter.items = lessons
+        emptyView.visibility = if (lessons.isEmpty()) View.VISIBLE else View.GONE
+
+        headerSubtitle.text = buildString {
+            append(TimeUtils.dayName(selectedDay))
+            append(", ")
+            append(dateForDay(selectedDay))
+            append(" · ")
+            append(if (lessons.isEmpty()) "нет пар" else "${lessons.size} ${plural(lessons.size)}")
+        }
+    }
+
+    private fun dateForDay(day: Int): String {
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DAY_OF_YEAR, day - TimeUtils.todayIsoDay())
+        return SimpleDateFormat("d MMMM", Locale("ru")).format(cal.time)
+    }
+
+    private fun plural(n: Int): String {
+        val mod10 = n % 10
+        val mod100 = n % 100
+        return when {
+            mod10 == 1 && mod100 != 11 -> "пара"
+            mod10 in 2..4 && mod100 !in 12..14 -> "пары"
+            else -> "пар"
+        }
+    }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+
+    private fun updateWidget() {
+        WidgetUpdater.refreshAll(this)
+    }
+
+    // ============================================================ Меню
+
+    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_import_xlsx -> {
+                showPage(import = true)
+                findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
+                    .selectedItemId = R.id.nav_import
+                true
+            }
+            R.id.action_import -> {
+                showImportTextDialog()
+                true
+            }
+            R.id.action_clear -> {
+                confirmClearAll()
+                true
+            }
+            R.id.action_crash_log -> {
+                showCrashLog()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun showCrashLog() {
+        val file = File(filesDir, "last_crash.txt")
+        val text = if (file.exists()) {
+            runCatching { file.readText() }.getOrDefault("Не удалось прочитать лог")
+        } else getString(R.string.no_crash)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.crash_log)
+            .setMessage(text)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    // ============================================================ Диалог пары
+
+    private fun showLessonDialog(existing: Lesson?) {
+        val view = layoutInflater.inflate(R.layout.dialog_lesson, null)
+
+        val subjectLayout = view.findViewById<TextInputLayout>(R.id.input_subject_layout)
+        val inputSubject = view.findViewById<TextInputEditText>(R.id.input_subject)
+        val inputRoom = view.findViewById<TextInputEditText>(R.id.input_room)
+        val inputTeacher = view.findViewById<TextInputEditText>(R.id.input_teacher)
+        val inputType = view.findViewById<MaterialAutoCompleteTextView>(R.id.input_type)
+        val inputStart = view.findViewById<TextInputEditText>(R.id.input_start)
+        val inputEnd = view.findViewById<TextInputEditText>(R.id.input_end)
+        val daySpinner = view.findViewById<Spinner>(R.id.input_day)
+        val btnDelete = view.findViewById<MaterialButton>(R.id.btn_delete)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.btn_cancel)
+        val btnSave = view.findViewById<MaterialButton>(R.id.btn_save)
+
+        inputType.setSimpleItems(arrayOf("—") + lessonTypes)
+        inputType.setText(existing?.type?.takeIf { it.isNotBlank() } ?: "—", false)
+
+        daySpinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, TimeUtils.FULL_DAYS
+        )
+
+        if (existing != null) {
+            inputSubject.setText(existing.subject)
+            inputRoom.setText(existing.room)
+            inputTeacher.setText(existing.teacher)
+            inputStart.setText(existing.start)
+            inputEnd.setText(existing.end)
+            daySpinner.setSelection((existing.day - 1).coerceIn(0, 6))
+            btnDelete.visibility = View.VISIBLE
+        } else {
+            inputStart.setText("09:00")
+            inputEnd.setText("10:30")
+            daySpinner.setSelection((selectedDay - 1).coerceIn(0, 6))
+        }
+
+        inputStart.setOnClickListener { pickTime(inputStart) }
+        inputEnd.setOnClickListener { pickTime(inputEnd) }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(if (existing == null) R.string.add_lesson else R.string.edit_lesson)
+            .setView(view)
+            .setCancelable(true)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        btnDelete.setOnClickListener {
+            if (existing != null) {
+                ScheduleRepository.delete(this, existing.id)
+                dialog.dismiss()
+                refresh()
+                updateWidget()
+            }
+        }
+
+        btnSave.setOnClickListener {
+            val subject = inputSubject.text?.toString()?.trim().orEmpty()
+            if (subject.isEmpty()) {
+                subjectLayout.error = getString(R.string.subject_required)
+                inputSubject.requestFocus()
+                return@setOnClickListener
+            }
+            subjectLayout.error = null
+
+            var start = inputStart.text?.toString()?.trim().orEmpty()
+            var end = inputEnd.text?.toString()?.trim().orEmpty()
+            if (!start.matches(Regex("\\d{1,2}[:.]\\d{2}"))) start = "09:00"
+            if (!end.matches(Regex("\\d{1,2}[:.]\\d{2}"))) end = "10:30"
+            start = TimeUtils.fromMinutes(TimeUtils.toMinutes(start))
+            end = TimeUtils.fromMinutes(TimeUtils.toMinutes(end))
+            if (TimeUtils.toMinutes(end) <= TimeUtils.toMinutes(start)) {
+                end = TimeUtils.fromMinutes(TimeUtils.toMinutes(start) + 90)
+            }
+
+            val type = inputType.text?.toString()?.trim().orEmpty().let { if (it == "—") "" else it }
+
+            val lesson = Lesson(
+                id = existing?.id ?: 0L,
+                day = daySpinner.selectedItemPosition + 1,
+                start = start,
+                end = end,
+                subject = subject,
+                room = inputRoom.text?.toString()?.trim().orEmpty(),
+                teacher = inputTeacher.text?.toString()?.trim().orEmpty(),
+                type = type
+            )
+
+            ScheduleRepository.upsert(this, lesson)
+            selectedDay = lesson.day
+            dialog.dismiss()
+            buildDayChips()
+            refresh()
+            updateWidget()
+        }
+
+        dialog.show()
+    }
+
+    private fun pickTime(target: TextInputEditText) {
+        val current = TimeUtils.toMinutes(target.text?.toString().orEmpty())
+        TimePickerDialog(
+            this,
+            { _, hour, minute -> target.setText(TimeUtils.fromMinutes(hour * 60 + minute)) },
+            current / 60, current % 60, true
+        ).show()
+    }
+
+    private fun confirmDelete(lesson: Lesson) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.delete_confirm)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                ScheduleRepository.delete(this, lesson.id)
+                refresh()
+                updateWidget()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmClearAll() {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.clear_confirm)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                ScheduleRepository.clear(this)
+                refresh()
+                updateWidget()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    // ============================================================ Вкладка Импорт
+
+    private fun bindImportPage() {
+        cardFile = findViewById(R.id.card_file)
+        txtFileName = findViewById(R.id.txt_file_name)
+        spinnerSheet = findViewById(R.id.spinner_sheet)
+        groupMode = findViewById(R.id.group_mode)
+        gridConfig = findViewById(R.id.grid_config)
+        rowsConfig = findViewById(R.id.rows_config)
+        tableConfig = findViewById(R.id.table_config)
+        spinnerDayRow = findViewById(R.id.spinner_day_row)
+        spinnerTimeCol = findViewById(R.id.spinner_time_col)
+        spinnerDayCol = findViewById(R.id.spinner_day_col)
+        spinnerTimeRow = findViewById(R.id.spinner_time_row)
+        txtPreview = findViewById(R.id.txt_preview)
+        lblPreview = findViewById(R.id.lbl_preview)
+        btnDetect = findViewById(R.id.btn_detect)
+        txtResult = findViewById(R.id.txt_result)
+        resultActions = findViewById(R.id.result_actions)
+
+        findViewById<MaterialButton>(R.id.btn_pick_file).setOnClickListener {
+            pickXlsx.launch(
+                arrayOf(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "application/vnd.ms-excel",
+                    "application/octet-stream",
+                    "*/*"
+                )
+            )
+        }
+
+        spinnerSheet.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) {
+                if (!suppressAuto && importSheets.isNotEmpty()) loadSheet(position)
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        groupMode.setOnCheckedChangeListener { _, _ -> updateModeVisibility(); recompute() }
+
+        spinnerDayRow.onItemSelectedListener = simpleListener { recompute() }
+        spinnerTimeCol.onItemSelectedListener = simpleListener { recompute() }
+        spinnerDayCol.onItemSelectedListener = simpleListener { recompute() }
+        spinnerTimeRow.onItemSelectedListener = simpleListener { recompute() }
+
+        btnDetect.setOnClickListener { recompute() }
+        findViewById<MaterialButton>(R.id.btn_add).setOnClickListener { applyImport(replace = false) }
+        findViewById<MaterialButton>(R.id.btn_replace).setOnClickListener { applyImport(replace = true) }
+    }
+
+    private fun simpleListener(onChange: () -> Unit) = object : AdapterView.OnItemSelectedListener {
+        override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) = onChange()
+        override fun onNothingSelected(p: AdapterView<*>?) {}
+    }
+
+    private fun loadXlsx(uri: Uri) {
+        try {
+            val temp = File(cacheDir, "import.xlsx")
+            contentResolver.openInputStream(uri)?.use { input ->
+                temp.outputStream().use { output -> input.copyTo(output) }
+            } ?: throw IllegalStateException("Не удалось открыть файл")
+
+            importFile = temp
+            importSheets = runCatching { XlsxReader.sheetNames(temp) }.getOrDefault(emptyList())
+                .ifEmpty { listOf("Лист 1") }
+
+            txtFileName.text = uri.lastPathSegment?.substringAfterLast('/') ?: "файл.xlsx"
+            cardFile.visibility = View.VISIBLE
+
+            suppressAuto = true
+            spinnerSheet.adapter = ArrayAdapter(
+                this, android.R.layout.simple_spinner_dropdown_item, importSheets
+            )
+            spinnerSheet.setSelection(0)
+            suppressAuto = false
+
+            loadSheet(0)
+        } catch (e: Exception) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.import_xlsx)
+                .setMessage("Ошибка чтения файла:\n${e.message}")
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    private fun loadSheet(index: Int) {
+        val file = importFile ?: return
+        try {
+            val sheetName = importSheets.getOrNull(index)
+            importRows = XlsxReader.readRows(file, sheetName)
+        } catch (e: Exception) {
+            importRows = emptyList()
+            Toast.makeText(this, "Не удалось прочитать лист: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+        buildPreviewTable()
+        buildConfigControls()
+        updateModeVisibility()
+        recompute()
+    }
+
+    private fun buildPreviewTable() {
+        lblPreview.visibility = View.VISIBLE
+        txtPreview.visibility = View.VISIBLE
+        btnDetect.visibility = View.VISIBLE
+
+        val rows = importRows.take(15)
+        if (rows.isEmpty()) {
+            txtPreview.text = "(лист пуст)"
+            return
+        }
+        val maxCols = rows.maxOf { it.size }.coerceAtMost(12)
+        val header = StringBuilder("     ")
+        for (c in 0 until maxCols) header.append(String.format("%-12s", colLetter(c)))
+        header.append('\n')
+
+        val body = rows.withIndex().joinToString("\n") { (index, row) ->
+            val line = StringBuilder(String.format("%2d | ", index + 1))
+            for (c in 0 until maxCols) {
+                val cell = row.getOrNull(c).orEmpty().replace("\n", " ")
+                line.append(String.format("%-12s", cell.take(11)))
+            }
+            line.toString()
+        }
+        txtPreview.text = header.toString() + body
+    }
+
+    private fun colLetter(index: Int): String {
+        var i = index + 1
+        val sb = StringBuilder()
+        while (i > 0) {
+            val r = (i - 1) % 26
+            sb.insert(0, ('A' + r))
+            i = (i - 1) / 26
+        }
+        return sb.toString()
+    }
+
+    private fun buildConfigControls() {
+        val auto = XlsxScheduleMapper.detectConfig(importRows)
+
+        // --- Сетка: строка с днями и столбец времени
+        suppressAuto = true
+        val rowLabels = importRows.indices.take(30).map { i ->
+            val preview = importRows[i].filter { it.isNotBlank() }.take(4).joinToString(" | ").take(40)
+            "Строка ${i + 1}: ${preview.ifBlank { "(пусто)" }}"
+        }
+        spinnerDayRow.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, rowLabels)
+        spinnerDayRow.setSelection(auto.dayRow.coerceIn(0, maxOf(0, rowLabels.size - 1)))
+
+        val colLabels = mutableListOf("— авто —")
+        val headerRow = if (auto.mode == XlsxScheduleMapper.Mode.TABLE) auto.headerRow else auto.dayRow
+        val maxCols = importRows.maxOfOrNull { it.size } ?: 0
+        for (c in 0 until maxCols.coerceAtMost(20)) {
+            val sample = importRows.getOrNull(maxOf(0, headerRow))?.getOrNull(c).orEmpty()
+            colLabels.add("${colLetter(c)}: ${sample.take(18).ifBlank { "—" }}")
+        }
+        spinnerTimeCol.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, colLabels)
+        spinnerTimeCol.setSelection(if (auto.timeCol >= 0) (auto.timeCol + 1).coerceIn(0, colLabels.size - 1) else 0)
+
+        // --- Дни по строкам: столбец с днями и строка со временем
+        val colLabelsNoAuto = mutableListOf<String>()
+        for (c in 0 until maxCols.coerceAtMost(20)) {
+            val sample = importRows.getOrNull(maxOf(0, headerRow))?.getOrNull(c).orEmpty()
+            colLabelsNoAuto.add("${colLetter(c)}: ${sample.take(18).ifBlank { "—" }}")
+        }
+        spinnerDayCol.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, colLabelsNoAuto)
+        spinnerDayCol.setSelection(auto.dayCol.coerceIn(0, maxOf(0, colLabelsNoAuto.size - 1)))
+        spinnerTimeRow.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, rowLabels)
+        spinnerTimeRow.setSelection(auto.timeRow.coerceIn(0, maxOf(0, rowLabels.size - 1)))
+
+        // --- Таблица: колонки
+        tableConfig.removeAllViews()
+        columnSpinners.clear()
+        val fields = listOf(
+            "day" to R.string.col_day,
+            "time" to R.string.col_time,
+            "start" to R.string.col_start,
+            "end" to R.string.col_end,
+            "pair" to R.string.col_pair,
+            "subject" to R.string.col_subject,
+            "room" to R.string.col_room,
+            "teacher" to R.string.col_teacher,
+            "type" to R.string.col_type
+        )
+        val autoCols = auto.cols
+        val autoMap = mapOf(
+            "day" to autoCols.day, "time" to autoCols.time, "start" to autoCols.start,
+            "end" to autoCols.end, "pair" to autoCols.pair, "subject" to autoCols.subject,
+            "room" to autoCols.room, "teacher" to autoCols.teacher, "type" to autoCols.type
+        )
+
+        val colItems = mutableListOf(getString(R.string.none))
+        for (c in 0 until maxCols.coerceAtMost(20)) {
+            val sample = importRows.getOrNull(headerRow)?.getOrNull(c).orEmpty()
+            colItems.add("${colLetter(c)}: ${sample.take(18).ifBlank { "—" }}")
+        }
+
+        for ((key, labelRes) in fields) {
+            val label = TextView(this).apply {
+                text = getString(labelRes)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(0, dp(10f).toInt(), 0, dp(2f).toInt())
+            }
+            val spinner = Spinner(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(46f).toInt()
+                )
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_chip_unchecked)
+                setPadding(dp(12f).toInt(), 0, dp(12f).toInt(), 0)
+                adapter = ArrayAdapter(
+                    this@MainActivity, android.R.layout.simple_spinner_dropdown_item, colItems
+                )
+                val autoIndex = autoMap[key] ?: -1
+                setSelection(if (autoIndex >= 0) (autoIndex + 1).coerceIn(0, colItems.size - 1) else 0)
+                onItemSelectedListener = simpleListener { recompute() }
+            }
+            columnSpinners[key] = spinner
+            tableConfig.addView(label)
+            tableConfig.addView(spinner)
+        }
+        suppressAuto = false
+        recompute()
+    }
+
+    private fun updateModeVisibility() {
+        when (groupMode.checkedRadioButtonId) {
+            R.id.radio_grid -> {
+                gridConfig.visibility = View.VISIBLE
+                rowsConfig.visibility = View.GONE
+                tableConfig.visibility = View.GONE
+            }
+            R.id.radio_rows -> {
+                gridConfig.visibility = View.GONE
+                rowsConfig.visibility = View.VISIBLE
+                tableConfig.visibility = View.GONE
+            }
+            R.id.radio_table -> {
+                gridConfig.visibility = View.GONE
+                rowsConfig.visibility = View.GONE
+                tableConfig.visibility = View.VISIBLE
+            }
+            else -> {
+                gridConfig.visibility = View.GONE
+                rowsConfig.visibility = View.GONE
+                tableConfig.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun currentConfig(): XlsxScheduleMapper.ImportConfig {
+        val auto = XlsxScheduleMapper.detectConfig(importRows)
+        return when (groupMode.checkedRadioButtonId) {
+            R.id.radio_grid -> XlsxScheduleMapper.ImportConfig(
+                mode = XlsxScheduleMapper.Mode.GRID,
+                dayRow = spinnerDayRow.selectedItemPosition,
+                timeCol = spinnerTimeCol.selectedItemPosition - 1
+            )
+            R.id.radio_rows -> XlsxScheduleMapper.ImportConfig(
+                mode = XlsxScheduleMapper.Mode.ROWS,
+                dayCol = spinnerDayCol.selectedItemPosition,
+                timeRow = spinnerTimeRow.selectedItemPosition
+            )
+            R.id.radio_table -> XlsxScheduleMapper.ImportConfig(
+                mode = XlsxScheduleMapper.Mode.TABLE,
+                headerRow = if (auto.headerRow >= 0) auto.headerRow else 0,
+                cols = XlsxScheduleMapper.Cols(
+                    day = columnIndex("day"),
+                    time = columnIndex("time"),
+                    start = columnIndex("start"),
+                    end = columnIndex("end"),
+                    pair = columnIndex("pair"),
+                    subject = columnIndex("subject"),
+                    room = columnIndex("room"),
+                    teacher = columnIndex("teacher"),
+                    type = columnIndex("type")
+                )
+            )
+            else -> auto
+        }
+    }
+
+    private fun columnIndex(key: String): Int? {
+        val pos = columnSpinners[key]?.selectedItemPosition ?: 0
+        return if (pos <= 0) null else pos - 1
+    }
+
+    private fun recompute() {
+        if (importRows.isEmpty() || suppressAuto) return
+        lastLessons = XlsxScheduleMapper.toLessons(importRows, currentConfig(), selectedDay)
+        txtResult.visibility = View.VISIBLE
+
+        if (lastLessons.isEmpty()) {
+            txtResult.text = getString(R.string.import_nothing_found)
+            txtResult.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            resultActions.visibility = View.GONE
+            return
+        }
+
+        txtResult.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+        txtResult.text = buildImportSummary(lastLessons)
+        resultActions.visibility = View.VISIBLE
+    }
+
+    private fun buildImportSummary(lessons: List<Lesson>): String {
+        val sb = StringBuilder()
+        sb.append(getString(R.string.recognized, lessons.size)).append("\n")
+        val weeks = lessons.map { it.week }.distinct().sorted()
+        for (week in weeks) {
+            val weekLessons = lessons.filter { it.week == week }
+            val header = when (week) {
+                1 -> "1 неделя"
+                2 -> "2 неделя"
+                else -> "Каждую неделю"
+            }
+            sb.append("\n").append(header).append(" — ").append(weekLessons.size).append('\n')
+            for (day in 1..7) {
+                val list = weekLessons.filter { it.day == day }.sortedBy { it.startMin }
+                if (list.isEmpty()) continue
+                sb.append("  ").append(TimeUtils.dayName(day)).append(" — ").append(list.size).append('\n')
+                list.take(5).forEach { l ->
+                    sb.append("     ").append(l.start).append("–").append(l.end).append("  ")
+                    if (l.group.isNotBlank()) sb.append(l.group).append(": ")
+                    sb.append(l.subject)
+                    if (l.room.isNotBlank()) sb.append(" · ").append(l.room)
+                    sb.append('\n')
+                }
+                if (list.size > 5) sb.append("     …\n")
+            }
+        }
+        return sb.toString().trim()
+    }
+
+    private fun applyImport(replace: Boolean) {
+        if (lastLessons.isEmpty()) return
+        XlsxScheduleMapper.findWeekAnchor(importRows)?.let { ScheduleRepository.setAnchor(this, it) }
+        if (replace) ScheduleRepository.clear(this)
+        val count = ScheduleRepository.addAll(this, lastLessons)
+        selectedDay = if (lastLessons.any { it.day == TimeUtils.todayIsoDay() }) {
+            TimeUtils.todayIsoDay()
+        } else lastLessons.first().day
+        buildDayChips()
+        refresh()
+        updateWidget()
+        Toast.makeText(this, getString(R.string.import_done, count), Toast.LENGTH_SHORT).show()
+        showPage(import = false)
+        findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
+            .selectedItemId = R.id.nav_schedule
+    }
+
+    // ============================================================ Импорт текстом
+
+    private fun showImportTextDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_import, null)
+        val input = view.findViewById<TextInputEditText>(R.id.import_text)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.import_text)
+            .setView(view)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val text = input.text?.toString().orEmpty()
+                val parsed = ScheduleParser.parse(text, selectedDay)
+                if (parsed.isEmpty()) {
+                    Toast.makeText(this, R.string.import_nothing, Toast.LENGTH_LONG).show()
+                } else {
+                    val count = ScheduleRepository.addAll(this, parsed)
+                    selectedDay = parsed.first().day
+                    buildDayChips()
+                    refresh()
+                    updateWidget()
+                    Toast.makeText(this, getString(R.string.import_done, count), Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+}

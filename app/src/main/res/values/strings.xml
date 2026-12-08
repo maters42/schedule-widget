@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Расписание пар</string>
+    <string name="header_title">Расписание</string>
+    <string name="widget_label">Расписание пар</string>
+    <string name="widget_description">Пары на сегодня: время, аудитория и сколько идёт пара</string>
+
+    <string name="add_lesson">Добавить</string>
+    <string name="edit_lesson">Изменить пару</string>
+    <string name="import_text">Импорт текстом</string>
+    <string name="import_xlsx">Импорт из Excel (.xlsx)</string>
+    <string name="crash_log">Последняя ошибка</string>
+    <string name="no_crash">Ошибок не было 🎉</string>
+    <string name="clear_all">Очистить расписание</string>
+    <string name="delete">Удалить</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="add">Добавить</string>
+    <string name="replace">Заменить</string>
+    <string name="no_lessons">нет пар</string>
+    <string name="empty_title">Пока пусто</string>    <string name="empty_hint">Нажмите «Добавить», чтобы создать пару, или откройте меню и импортируйте расписание из Excel или текстом.</string>
+    <string name="subject">Предмет</string>
+    <string name="room">Аудитория</string>
+    <string name="teacher">Преподаватель</string>
+    <string name="type">Тип занятия</string>
+    <string name="time_start">Начало</string>
+    <string name="time_end">Конец</string>
+    <string name="day">День недели</string>
+    <string name="clear_confirm">Удалить все пары из расписания?</string>
+    <string name="delete_confirm">Удалить пару?</string>
+    <string name="import_hint">Вставьте сюда расписание текстом — строки с днём недели и парами распознаются автоматически.</string>
+    <string name="import_example">Пример:\nПонедельник\n09:00-10:30 Математический анализ ауд. 305\n10:40-12:10 Физика 412\nВторник\n08:30-10:00 История</string>
+    <string name="lessons_count">%1$d пар</string>
+    <string name="import_done">Добавлено пар: %1$d</string>
+    <string name="import_nothing">Не удалось распознать ни одной пары</string>
+    <string name="subject_required">Укажите предмет</string>
+
+    <string name="nav_schedule">Расписание</string>
+    <string name="nav_import">Импорт</string>
+    <string name="import_title">Загрузить расписание</string>
+    <string name="import_subtitle">Выберите файл Excel (.xlsx). Проверьте предпросмотр и настройте колонки, если нужно.</string>
+    <string name="pick_file">Выбрать файл .xlsx</string>
+    <string name="sheet">Лист Excel</string>
+    <string name="layout_type">Тип раскладки</string>
+    <string name="mode_auto">Авто</string>
+    <string name="mode_grid">Сетка</string>
+    <string name="mode_rows">Дни в строках</string>
+    <string name="mode_table">Таблица</string>
+    <string name="day_row">Строка с днями недели</string>
+    <string name="time_col">Столбец со временем</string>
+    <string name="day_col">Столбец с днями недели</string>
+    <string name="time_row">Строка со временем</string>
+    <string name="preview_table">Предпросмотр файла</string>
+    <string name="recognize">Распознать</string>
+    <string name="col_day">Колонка «День»</string>
+    <string name="col_time">Колонка «Время»</string>
+    <string name="col_start">Колонка «Начало»</string>
+    <string name="col_end">Колонка «Конец»</string>
+    <string name="col_pair">Колонка «№ пары»</string>
+    <string name="col_subject">Колонка «Предмет»</string>
+    <string name="col_room">Колонка «Аудитория»</string>
+    <string name="col_teacher">Колонка «Преподаватель»</string>
+    <string name="col_type">Колонка «Тип»</string>
+    <string name="none">— нет —</string>
+    <string name="import_nothing_found">Ничего не распознано. Проверьте настройки раскладки и колонок ниже.</string>
+    <string name="recognized">Распознано пар: %1$d</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nothing: монохром (чёрный/белый) + один красный акцент-«точка». -->
+    <color name="primary">#F2F2F2</color>
+    <color name="primary_dark">#F2F2F2</color>
+    <color name="primary_container">#1A1A1A</color>
+    <color name="secondary_accent">#D71921</color>
+    <color name="accent_dot">#D71921</color>
+    <color name="ic_launcher_background">#000000</color>
+
+    <!-- Фон и поверхности -->
+    <color name="app_bg">#000000</color>
+    <color name="card_bg">#0E0E0E</color>
+    <color name="card_stroke">#2A2A2A</color>
+    <color name="divider">#1C1C1C</color>
+    <color name="text_primary">#F2F2F2</color>
+    <color name="text_secondary">#9A9A9A</color>
+    <color name="text_tertiary">#5E5E5E</color>
+    <color name="card_current_bg">#181818</color>
+
+    <!-- Виджет -->
+    <color name="widget_bg">#000000</color>
+    <color name="widget_text">#F2F2F2</color>
+    <color name="widget_text_secondary">#9A9A9A</color>
+    <color name="widget_text_past">#555555</color>
+    <color name="widget_accent">#D71921</color>
+    <color name="widget_current_bg">#141414</color>
+    <color name="widget_stroke">#2A2A2A</color>
+</resources>
