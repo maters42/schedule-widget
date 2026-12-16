@@ -22,6 +22,8 @@
         <item name="colorOnPrimaryContainer">@color/text_primary</item>
         <item name="colorSecondary">@color/secondary_accent</item>
         <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">@color/primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
         <item name="colorSurface">@color/card_bg</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/primary_container</item>
@@ -52,6 +54,8 @@
         <item name="colorPrimaryContainer">@color/detroit_current_bg</item>
         <item name="colorOnPrimaryContainer">@color/detroit_text</item>
         <item name="colorSecondary">@color/detroit_accent</item>
+        <item name="colorSecondaryContainer">@color/detroit_current_bg</item>
+        <item name="colorOnSecondaryContainer">@color/detroit_accent</item>
         <item name="colorSurface">@color/detroit_card</item>
         <item name="colorOnSurface">@color/detroit_text</item>
         <item name="colorSurfaceVariant">@color/detroit_card</item>
@@ -81,6 +85,8 @@
         <item name="colorPrimaryContainer">@color/cyber_current_bg</item>
         <item name="colorOnPrimaryContainer">@color/cyber_text</item>
         <item name="colorSecondary">@color/cyber_accent2</item>
+        <item name="colorSecondaryContainer">@color/cyber_current_bg</item>
+        <item name="colorOnSecondaryContainer">@color/cyber_accent</item>
         <item name="colorSurface">@color/cyber_card</item>
         <item name="colorOnSurface">@color/cyber_text</item>
         <item name="colorSurfaceVariant">@color/cyber_card</item>
