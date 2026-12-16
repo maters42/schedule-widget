@@ -4,6 +4,7 @@ import android.app.TimePickerDialog
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -15,10 +16,12 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.astra.schedule.data.Lesson
 import com.astra.schedule.data.ScheduleRepository
+import com.astra.schedule.data.UiStyle
 import com.astra.schedule.ui.LessonAdapter
 import com.astra.schedule.util.ScheduleParser
 import com.astra.schedule.util.TimeUtils
@@ -26,12 +29,14 @@ import com.astra.schedule.util.XlsxReader
 import com.astra.schedule.util.XlsxScheduleMapper
 import com.astra.schedule.widget.WidgetUpdater
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -41,6 +46,10 @@ import java.util.Calendar
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+
+    private companion object {
+        const val KEY_PAGE = "page"
+    }
 
     private lateinit var adapter: LessonAdapter
     private lateinit var emptyView: View
@@ -56,6 +65,9 @@ class MainActivity : AppCompatActivity() {
     // -------- состояние вкладки «Импорт»
     private lateinit var pageSchedule: View
     private lateinit var pageImport: View
+    private lateinit var pageStyle: View
+    private lateinit var bottomNav: BottomNavigationView
+    private lateinit var displayTypeface: Typeface
     private lateinit var cardFile: MaterialCardView
     private lateinit var txtFileName: TextView
     private lateinit var spinnerSheet: Spinner
@@ -85,6 +97,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(themeRes(ScheduleRepository.style(this)))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -110,12 +123,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         bindImportPage()
+        bindStylePage()
         bindBottomNav()
         setupWeekBar()
+        applyTypography()
 
         buildDayChips()
         refresh()
         updateWidget()
+        restorePage(savedInstanceState)
     }
 
     override fun onResume() {
@@ -126,17 +142,14 @@ class MainActivity : AppCompatActivity() {
     // ============================================================ Навигация
 
     private fun bindBottomNav() {
-        val nav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
+        bottomNav = findViewById(R.id.bottom_nav)
         pageSchedule = findViewById(R.id.page_schedule)
         pageImport = findViewById(R.id.page_import)
-        nav.setOnItemSelectedListener { item ->
+        pageStyle = findViewById(R.id.page_style)
+        bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_schedule -> {
-                    showPage(import = false)
-                    true
-                }
-                R.id.nav_import -> {
-                    showPage(import = true)
+                R.id.nav_schedule, R.id.nav_import, R.id.nav_style -> {
+                    showPage(item.itemId)
                     true
                 }
                 else -> false
@@ -144,9 +157,140 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showPage(import: Boolean) {
-        pageSchedule.visibility = if (import) View.GONE else View.VISIBLE
-        pageImport.visibility = if (import) View.VISIBLE else View.GONE
+    private fun showPage(itemId: Int) {
+        pageSchedule.visibility = if (itemId == R.id.nav_schedule) View.VISIBLE else View.GONE
+        pageImport.visibility = if (itemId == R.id.nav_import) View.VISIBLE else View.GONE
+        pageStyle.visibility = if (itemId == R.id.nav_style) View.VISIBLE else View.GONE
+    }
+
+    private fun currentPage(): Int = when {
+        ::pageStyle.isInitialized && pageStyle.visibility == View.VISIBLE -> R.id.nav_style
+        ::pageImport.isInitialized && pageImport.visibility == View.VISIBLE -> R.id.nav_import
+        else -> R.id.nav_schedule
+    }
+
+    /** После recreate() (смена стиля) остаёмся на той же вкладке. */
+    private fun restorePage(savedInstanceState: Bundle?) {
+        val page = savedInstanceState?.getInt(KEY_PAGE) ?: R.id.nav_schedule
+        if (page != R.id.nav_schedule) bottomNav.selectedItemId = page
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_PAGE, currentPage())
+    }
+
+    // ============================================================ Стиль
+
+    private fun bindStylePage() {
+        val cards = mapOf(
+            UiStyle.NOTHING to R.id.card_style_nothing,
+            UiStyle.DETROIT to R.id.card_style_detroit,
+            UiStyle.CYBERPUNK to R.id.card_style_cyberpunk
+        )
+        for ((style, id) in cards) {
+            findViewById<View>(id).setOnClickListener { selectStyle(style) }
+        }
+
+        val switch = findViewById<SwitchMaterial>(R.id.switch_show_time)
+        switch.isChecked = ScheduleRepository.showTime(this)
+        switch.setOnCheckedChangeListener { _, checked ->
+            ScheduleRepository.setShowTime(this, checked)
+            updateWidget()
+        }
+
+        highlightStyle()
+    }
+
+    private fun highlightStyle() {
+        val active = ScheduleRepository.style(this)
+        val styles = mapOf(
+            UiStyle.NOTHING to (R.id.card_style_nothing to R.id.style_nothing_check),
+            UiStyle.DETROIT to (R.id.card_style_detroit to R.id.style_detroit_check),
+            UiStyle.CYBERPUNK to (R.id.card_style_cyberpunk to R.id.style_cyberpunk_check)
+        )
+        for ((style, pair) in styles) {
+            val (cardId, checkId) = pair
+            findViewById<View>(checkId).visibility =
+                if (style == active) View.VISIBLE else View.GONE
+            findViewById<MaterialCardView>(cardId).strokeColor =
+                attrColor(if (style == active) R.attr.uiAccent else R.attr.uiStroke)
+        }
+    }
+
+    private fun selectStyle(style: UiStyle) {
+        if (ScheduleRepository.style(this) == style) return
+        ScheduleRepository.setStyle(this, style)
+        updateWidget()
+        recreate()
+    }
+
+    private fun themeRes(style: UiStyle): Int = when (style) {
+        UiStyle.NOTHING -> R.style.Theme_Schedule
+        UiStyle.DETROIT -> R.style.Theme_Schedule_Detroit
+        UiStyle.CYBERPUNK -> R.style.Theme_Schedule_Cyberpunk
+    }
+
+    private fun displayFont(style: UiStyle): Typeface = when (style) {
+        UiStyle.NOTHING ->
+            ResourcesCompat.getFont(this, R.font.handjet) ?: Typeface.DEFAULT_BOLD
+        UiStyle.DETROIT ->
+            ResourcesCompat.getFont(this, R.font.russo_one) ?: Typeface.DEFAULT_BOLD
+        UiStyle.CYBERPUNK ->
+            ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+    }
+
+    private fun bodyFont(style: UiStyle): Typeface = when (style) {
+        UiStyle.NOTHING -> Typeface.DEFAULT
+        UiStyle.DETROIT -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+        UiStyle.CYBERPUNK ->
+            ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+    }
+
+    /** Шрифты стиля: display — заголовки/время, body — вторичный текст. */
+    private fun applyTypography() {
+        val style = ScheduleRepository.style(this)
+        val display = displayFont(style)
+        val body = bodyFont(style)
+        displayTypeface = display
+
+        val displayIds = listOf(
+            R.id.header_title,
+            R.id.fab,
+            R.id.style_title,
+            R.id.style_nothing_name,
+            R.id.style_detroit_name,
+            R.id.style_cyberpunk_name,
+            R.id.style_show_time_title
+        )
+        val bodyIds = listOf(
+            R.id.header_subtitle,
+            R.id.style_subtitle,
+            R.id.style_nothing_desc,
+            R.id.style_detroit_desc,
+            R.id.style_cyberpunk_desc,
+            R.id.style_show_time_summary
+        )
+        displayIds.forEach { findViewById<TextView>(it).typeface = display }
+        bodyIds.forEach { findViewById<TextView>(it).typeface = body }
+
+        btnWeek.typeface = display
+        btnGroup.typeface = display
+
+        adapter.style = style
+        adapter.displayTypeface = display
+        adapter.bodyTypeface = body
+    }
+
+    /** Значение цветового атрибута активной темы. */
+    private fun attrColor(attr: Int): Int {
+        val value = TypedValue()
+        if (!theme.resolveAttribute(attr, value, true)) return 0
+        return if (value.resourceId != 0) {
+            ContextCompat.getColor(this, value.resourceId)
+        } else {
+            value.data
+        }
     }
 
     // ============================================================ Расписание
@@ -215,7 +359,7 @@ class MainActivity : AppCompatActivity() {
                 chipBackgroundColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_bg)
                 setTextColor(ContextCompat.getColorStateList(this@MainActivity, R.color.chip_text))
                 textSize = 14f
-                typeface = Typeface.DEFAULT_BOLD
+                typeface = displayTypeface
                 setEnsureMinTouchTargetSize(false)
                 chipMinHeight = dp(38f)
                 text = TimeUtils.dayName(day, short = true)
@@ -300,9 +444,7 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_import_xlsx -> {
-                showPage(import = true)
-                findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
-                    .selectedItemId = R.id.nav_import
+                bottomNav.selectedItemId = R.id.nav_import
                 true
             }
             R.id.action_import -> {
@@ -815,9 +957,7 @@ class MainActivity : AppCompatActivity() {
         refresh()
         updateWidget()
         Toast.makeText(this, getString(R.string.import_done, count), Toast.LENGTH_SHORT).show()
-        showPage(import = false)
-        findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
-            .selectedItemId = R.id.nav_schedule
+        bottomNav.selectedItemId = R.id.nav_schedule
     }
 
     // ============================================================ Импорт текстом

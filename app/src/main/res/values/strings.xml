@@ -64,4 +64,16 @@
     <string name="none">— нет —</string>
     <string name="import_nothing_found">Ничего не распознано. Проверьте настройки раскладки и колонок ниже.</string>
     <string name="recognized">Распознано пар: %1$d</string>
+
+    <string name="nav_style">Стиль</string>
+    <string name="style_title">Оформление</string>
+    <string name="style_subtitle">Стиль применяется к приложению и к виджету на главном экране.</string>
+    <string name="style_nothing">Nothing</string>
+    <string name="style_nothing_desc">Монохром, точечный шрифт Handjet, красный акцент.</string>
+    <string name="style_detroit">Detroit</string>
+    <string name="style_detroit_desc">Промышленный контраст, прямые углы, янтарный акцент, Russo One.</string>
+    <string name="style_cyberpunk">Cyberpunk</string>
+    <string name="style_cyberpunk_desc">Неон на тёмно-фиолетовом, моношрифт JetBrains Mono.</string>
+    <string name="show_time_title">Время в виджете</string>
+    <string name="show_time_summary">Показывать время и длительность пары</string>
 </resources>

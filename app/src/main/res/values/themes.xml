@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- NoActionBar: свой Toolbar задаётся в разметке. Иначе setSupportActionBar()
-         падает с IllegalStateException и приложение закрывается при запуске.
-         Всегда тёмная тема — монохром Nothing. -->
+    <!-- NoActionBar: без Toolbar заголовок разметки. Вызов setSupportActionBar()
+         приводит к IllegalStateException в приложениях без AppCompat-темы.
+         Базовая тема — Nothing (монохром). -->
     <style name="Theme.Schedule" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Палитра активного стиля: все экраны ссылаются на эти атрибуты. -->
+        <item name="uiBg">#000000</item>
+        <item name="uiCard">@color/card_bg</item>
+        <item name="uiStroke">@color/card_stroke</item>
+        <item name="uiText">@color/text_primary</item>
+        <item name="uiTextSecondary">@color/text_secondary</item>
+        <item name="uiTextTertiary">@color/text_tertiary</item>
+        <item name="uiAccent">@color/accent_dot</item>
+        <item name="uiCurrent">@color/card_current_bg</item>
+        <item name="uiChipOn">@color/primary</item>
+        <item name="uiOnChip">#000000</item>
+
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">#000000</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -20,5 +32,63 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@color/app_bg</item>
         <item name="android:colorBackground">@color/app_bg</item>
+    </style>
+
+    <!-- Detroit: индустриальный монохром, прямые углы, янтарный акцент. -->
+    <style name="Theme.Schedule.Detroit">
+        <item name="uiBg">@color/detroit_bg</item>
+        <item name="uiCard">@color/detroit_card</item>
+        <item name="uiStroke">@color/detroit_stroke</item>
+        <item name="uiText">@color/detroit_text</item>
+        <item name="uiTextSecondary">@color/detroit_text_secondary</item>
+        <item name="uiTextTertiary">@color/detroit_text_tertiary</item>
+        <item name="uiAccent">@color/detroit_accent</item>
+        <item name="uiCurrent">@color/detroit_current_bg</item>
+        <item name="uiChipOn">@color/detroit_accent</item>
+        <item name="uiOnChip">@color/detroit_bg</item>
+
+        <item name="colorPrimary">@color/detroit_accent</item>
+        <item name="colorOnPrimary">@color/detroit_bg</item>
+        <item name="colorPrimaryContainer">@color/detroit_current_bg</item>
+        <item name="colorOnPrimaryContainer">@color/detroit_text</item>
+        <item name="colorSecondary">@color/detroit_accent</item>
+        <item name="colorSurface">@color/detroit_card</item>
+        <item name="colorOnSurface">@color/detroit_text</item>
+        <item name="colorSurfaceVariant">@color/detroit_card</item>
+        <item name="colorOnSurfaceVariant">@color/detroit_text_secondary</item>
+        <item name="colorOutline">@color/detroit_stroke</item>
+        <item name="android:statusBarColor">@color/detroit_bg</item>
+        <item name="android:navigationBarColor">@color/detroit_bg</item>
+        <item name="android:windowBackground">@color/detroit_bg</item>
+        <item name="android:colorBackground">@color/detroit_bg</item>
+    </style>
+
+    <!-- Cyberpunk: фиолетовая ночь, неоновый циан и маджента. -->
+    <style name="Theme.Schedule.Cyberpunk">
+        <item name="uiBg">@color/cyber_bg</item>
+        <item name="uiCard">@color/cyber_card</item>
+        <item name="uiStroke">@color/cyber_stroke</item>
+        <item name="uiText">@color/cyber_text</item>
+        <item name="uiTextSecondary">@color/cyber_text_secondary</item>
+        <item name="uiTextTertiary">@color/cyber_text_tertiary</item>
+        <item name="uiAccent">@color/cyber_accent</item>
+        <item name="uiCurrent">@color/cyber_current_bg</item>
+        <item name="uiChipOn">@color/cyber_accent</item>
+        <item name="uiOnChip">@color/cyber_bg</item>
+
+        <item name="colorPrimary">@color/cyber_accent</item>
+        <item name="colorOnPrimary">@color/cyber_bg</item>
+        <item name="colorPrimaryContainer">@color/cyber_current_bg</item>
+        <item name="colorOnPrimaryContainer">@color/cyber_text</item>
+        <item name="colorSecondary">@color/cyber_accent2</item>
+        <item name="colorSurface">@color/cyber_card</item>
+        <item name="colorOnSurface">@color/cyber_text</item>
+        <item name="colorSurfaceVariant">@color/cyber_card</item>
+        <item name="colorOnSurfaceVariant">@color/cyber_text_secondary</item>
+        <item name="colorOutline">@color/cyber_stroke</item>
+        <item name="android:statusBarColor">@color/cyber_bg</item>
+        <item name="android:navigationBarColor">@color/cyber_bg</item>
+        <item name="android:windowBackground">@color/cyber_bg</item>
+        <item name="android:colorBackground">@color/cyber_bg</item>
     </style>
 </resources>

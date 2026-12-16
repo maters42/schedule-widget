@@ -19,6 +19,8 @@ object ScheduleRepository {
     private const val KEY_ANCHOR = "week_anchor"
     private const val KEY_OVERRIDE = "week_override"
     private const val KEY_GROUP = "active_group"
+    private const val KEY_STYLE = "ui_style"
+    private const val KEY_SHOW_TIME = "show_time"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -126,6 +128,23 @@ object ScheduleRepository {
             .mapNotNull { it.group.takeIf { g -> g.isNotBlank() } }
             .distinct()
             .sorted()
+
+    // ------------------------------------------------------------ оформление
+
+    fun style(context: Context): UiStyle =
+        UiStyle.fromId(prefs(context).getString(KEY_STYLE, null))
+
+    fun setStyle(context: Context, style: UiStyle) {
+        prefs(context).edit().putString(KEY_STYLE, style.id).apply()
+    }
+
+    /** Показывать ли в виджете время пары и длительность (по умолчанию — да). */
+    fun showTime(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHOW_TIME, true)
+
+    fun setShowTime(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHOW_TIME, show).apply()
+    }
 
     // ------------------------------------------------------------ выборки
 

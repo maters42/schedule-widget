@@ -86,7 +86,9 @@ object WidgetUpdater {
     }
 
     private fun build(context: Context, widgetId: Int): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_schedule)
+        val style = WidgetStyle.of(ScheduleRepository.style(context))
+        val showTime = ScheduleRepository.showTime(context)
+        val views = RemoteViews(context.packageName, style.layout)
         val today = TimeUtils.todayIsoDay()
         val now = TimeUtils.nowMinutes()
 
@@ -106,7 +108,7 @@ object WidgetUpdater {
             upcoming.isNotEmpty() -> "+${(upcoming.first().startMin - now).coerceAtLeast(0)} мин"
             else -> ""
         }
-        if (badge.isBlank()) {
+        if (!showTime || badge.isBlank()) {
             views.setViewVisibility(R.id.widget_badge, View.GONE)
         } else {
             views.setViewVisibility(R.id.widget_badge, View.VISIBLE)

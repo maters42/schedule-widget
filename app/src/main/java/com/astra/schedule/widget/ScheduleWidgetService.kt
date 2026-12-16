@@ -28,11 +28,15 @@ class ScheduleRowFactory(private val context: Context) :
 
     private var lessons: List<Lesson> = emptyList()
     private var now: Int = TimeUtils.nowMinutes()
+    private var style: WidgetStyle = WidgetStyle.of(ScheduleRepository.style(context))
+    private var showTime: Boolean = ScheduleRepository.showTime(context)
 
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
         now = TimeUtils.nowMinutes()
+        style = WidgetStyle.of(ScheduleRepository.style(context))
+        showTime = ScheduleRepository.showTime(context)
         lessons = runCatching {
             ScheduleRepository.lessonsForDay(context, TimeUtils.todayIsoDay())
         }.getOrDefault(emptyList())
@@ -53,17 +57,23 @@ class ScheduleRowFactory(private val context: Context) :
     override fun getLoadingView(): RemoteViews? = null
 
     override fun getViewAt(position: Int): RemoteViews {
-        val rv = RemoteViews(context.packageName, R.layout.widget_row)
+        val rv = RemoteViews(context.packageName, style.rowLayout)
         val row = lessons.getOrNull(position) ?: return rv
 
         val isCurrent = now >= row.startMin && now < row.endMin
         val isPast = row.endMin <= now
 
         rv.setTextViewText(R.id.row_main, row.subject.ifBlank { "Пара" })
-        rv.setTextViewText(
-            R.id.row_info,
-            TimeUtils.range(row.start, row.end) + " · " + TimeUtils.duration(row.durationMin)
-        )
+
+        if (showTime) {
+            rv.setViewVisibility(R.id.row_info, View.VISIBLE)
+            rv.setTextViewText(
+                R.id.row_info,
+                TimeUtils.range(row.start, row.end) + " · " + TimeUtils.duration(row.durationMin)
+            )
+        } else {
+            rv.setViewVisibility(R.id.row_info, View.GONE)
+        }
 
         val roomText = buildString {
             if (row.room.isNotBlank()) append("ауд. ${row.room}")
@@ -83,28 +93,20 @@ class ScheduleRowFactory(private val context: Context) :
             rv.setTextViewText(R.id.row_room, roomText)
         }
 
-        rv.setTextColor(
-            R.id.row_main,
-            if (isPast) context.getColor(R.color.widget_text_past)
-            else context.getColor(R.color.widget_text)
-        )
-        rv.setTextColor(
-            R.id.row_info,
-            if (isPast) context.getColor(R.color.widget_text_past)
-            else context.getColor(R.color.widget_text_secondary)
-        )
-        rv.setTextColor(
-            R.id.row_room,
-            if (isPast) context.getColor(R.color.widget_text_past)
-            else context.getColor(R.color.widget_accent)
-        )
+        val mainColor = context.getColor(if (isPast) style.textPast else style.text)
+        val infoColor = context.getColor(if (isPast) style.textPast else style.textSecondary)
+        val roomColor = context.getColor(if (isPast) style.textPast else style.accent)
+        rv.setTextColor(R.id.row_main, mainColor)
+        rv.setTextColor(R.id.row_info, infoColor)
+        rv.setTextColor(R.id.row_room, roomColor)
+
         rv.setInt(
             R.id.row_bar, "setBackgroundResource",
-            if (isCurrent) R.drawable.widget_bar else R.drawable.widget_bar_past
+            if (isCurrent) style.bar else style.barPast
         )
         rv.setInt(
             R.id.widget_row_root, "setBackgroundResource",
-            if (isCurrent) R.drawable.widget_row_current else R.drawable.widget_row_plain
+            if (isCurrent) style.rowCurrent else style.rowPlain
         )
 
         // Данные строки «дополняют» общий PendingIntent списка (setPendingIntentTemplate).

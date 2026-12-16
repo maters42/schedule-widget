@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Палитра активного стиля. Значения задаются в themes.xml:
+         Nothing (базовая тема), Detroit, Cyberpunk. -->
+    <attr name="uiBg" format="color" />
+    <attr name="uiCard" format="color" />
+    <attr name="uiStroke" format="color" />
+    <attr name="uiText" format="color" />
+    <attr name="uiTextSecondary" format="color" />
+    <attr name="uiTextTertiary" format="color" />
+    <attr name="uiAccent" format="color" />
+    <attr name="uiCurrent" format="color" />
+    <attr name="uiChipOn" format="color" />
+    <attr name="uiOnChip" format="color" />
+</resources>

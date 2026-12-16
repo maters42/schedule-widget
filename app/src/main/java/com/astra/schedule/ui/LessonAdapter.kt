@@ -1,5 +1,8 @@
 package com.astra.schedule.ui
 
+import android.content.Context
+import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.astra.schedule.R
 import com.astra.schedule.data.Lesson
+import com.astra.schedule.data.UiStyle
 import com.astra.schedule.util.TimeUtils
 import com.google.android.material.card.MaterialCardView
 
@@ -21,6 +25,15 @@ class LessonAdapter(
             field = value
             notifyDataSetChanged()
         }
+
+    /** Активный стиль: от него зависят радиусы карточек. */
+    var style: UiStyle = UiStyle.NOTHING
+
+    /** Шрифт заголовков, времени и предмета. */
+    var displayTypeface: Typeface = Typeface.DEFAULT_BOLD
+
+    /** Шрифт вторичного текста (аудитория, тип занятия). */
+    var bodyTypeface: Typeface = Typeface.DEFAULT
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val card: MaterialCardView = view.findViewById(R.id.lesson_card)
@@ -42,6 +55,13 @@ class LessonAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val lesson = items[position]
         val context = holder.itemView.context
+
+        holder.start.typeface = displayTypeface
+        holder.end.typeface = displayTypeface
+        holder.duration.typeface = displayTypeface
+        holder.subject.typeface = displayTypeface
+        holder.meta.typeface = bodyTypeface
+        holder.type.typeface = bodyTypeface
 
         holder.start.text = lesson.start
         holder.end.text = lesson.end
@@ -70,20 +90,38 @@ class LessonAdapter(
         val isCurrent = isToday && now >= lesson.startMin && now < lesson.endMin
         val isPast = isToday && lesson.endMin <= now
 
-        val stroke = if (isCurrent) R.color.primary else R.color.card_stroke
-        holder.card.strokeColor = ContextCompat.getColor(context, stroke)
-        holder.card.setCardBackgroundColor(
-            ContextCompat.getColor(
-                context,
-                if (isCurrent) R.color.card_current_bg else R.color.card_bg
-            )
+        holder.card.strokeColor = attrColor(
+            context,
+            if (isCurrent) R.attr.uiAccent else R.attr.uiStroke
         )
+        holder.card.setCardBackgroundColor(
+            attrColor(context, if (isCurrent) R.attr.uiCurrent else R.attr.uiCard)
+        )
+        holder.card.radius = when (style) {
+            UiStyle.NOTHING -> dp(context, 18f)
+            UiStyle.DETROIT -> dp(context, 2f)
+            UiStyle.CYBERPUNK -> dp(context, 10f)
+        }
         holder.itemView.alpha = if (isPast) 0.55f else 1f
 
         holder.card.setOnClickListener { onClick(lesson) }
         holder.card.setOnLongClickListener {
             onLongClick(lesson)
             true
+        }
+    }
+
+    private fun dp(context: Context, value: Float): Float =
+        value * context.resources.displayMetrics.density
+
+    /** Значение цветового атрибута активной темы. */
+    private fun attrColor(context: Context, attr: Int): Int {
+        val value = TypedValue()
+        if (!context.theme.resolveAttribute(attr, value, true)) return 0
+        return if (value.resourceId != 0) {
+            ContextCompat.getColor(context, value.resourceId)
+        } else {
+            value.data
         }
     }
 }

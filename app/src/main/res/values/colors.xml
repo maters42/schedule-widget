@@ -8,7 +8,7 @@
     <color name="accent_dot">#D71921</color>
     <color name="ic_launcher_background">#000000</color>
 
-    <!-- Фон и поверхности -->
+    <!-- Фон и поверхности приложения -->
     <color name="app_bg">#000000</color>
     <color name="card_bg">#0E0E0E</color>
     <color name="card_stroke">#2A2A2A</color>
@@ -18,7 +18,7 @@
     <color name="text_tertiary">#5E5E5E</color>
     <color name="card_current_bg">#181818</color>
 
-    <!-- Виджет -->
+    <!-- Виджет Nothing -->
     <color name="widget_bg">#000000</color>
     <color name="widget_text">#F2F2F2</color>
     <color name="widget_text_secondary">#9A9A9A</color>
@@ -26,4 +26,27 @@
     <color name="widget_accent">#D71921</color>
     <color name="widget_current_bg">#141414</color>
     <color name="widget_stroke">#2A2A2A</color>
+
+    <!-- Detroit: индустриальный монохром + янтарный акцент -->
+    <color name="detroit_bg">#0B0B0B</color>
+    <color name="detroit_card">#141414</color>
+    <color name="detroit_text">#F7F7F7</color>
+    <color name="detroit_text_secondary">#A3A3A3</color>
+    <color name="detroit_text_past">#565656</color>
+    <color name="detroit_text_tertiary">#6B6B6B</color>
+    <color name="detroit_accent">#F2B705</color>
+    <color name="detroit_current_bg">#241E08</color>
+    <color name="detroit_stroke">#3A3A3A</color>
+
+    <!-- Cyberpunk: фиолетовая ночь + неон -->
+    <color name="cyber_bg">#07040F</color>
+    <color name="cyber_card">#100A1E</color>
+    <color name="cyber_text">#EDE9FF</color>
+    <color name="cyber_text_secondary">#9C93C0</color>
+    <color name="cyber_text_past">#4E476B</color>
+    <color name="cyber_text_tertiary">#655C86</color>
+    <color name="cyber_accent">#00E5FF</color>
+    <color name="cyber_accent2">#FF2E97</color>
+    <color name="cyber_current_bg">#111A33</color>
+    <color name="cyber_stroke">#2C1B54</color>
 </resources>

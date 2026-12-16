@@ -144,7 +144,7 @@
             android:layout_marginTop="14dp"
             android:layout_marginBottom="4dp"
             android:text="@string/day"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/uiTextSecondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -169,7 +169,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/delete"
-                android:textColor="@color/accent_dot"
+                android:textColor="?attr/uiAccent"
                 android:visibility="gone" />
 
             <Space
