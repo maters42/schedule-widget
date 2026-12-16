@@ -231,14 +231,17 @@ class MainActivity : AppCompatActivity() {
         UiStyle.CYBERPUNK -> R.style.Theme_Schedule_Cyberpunk
     }
 
-    private fun displayFont(style: UiStyle): Typeface = when (style) {
-        UiStyle.NOTHING ->
-            ResourcesCompat.getFont(this, R.font.handjet) ?: Typeface.DEFAULT_BOLD
-        UiStyle.DETROIT ->
-            ResourcesCompat.getFont(this, R.font.russo_one) ?: Typeface.DEFAULT_BOLD
-        UiStyle.CYBERPUNK ->
-            ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
-    }
+    private fun displayFont(style: UiStyle): Typeface = Typeface.create(
+        when (style) {
+            UiStyle.NOTHING ->
+                ResourcesCompat.getFont(this, R.font.handjet) ?: Typeface.DEFAULT_BOLD
+            UiStyle.DETROIT ->
+                ResourcesCompat.getFont(this, R.font.russo_one) ?: Typeface.DEFAULT_BOLD
+            UiStyle.CYBERPUNK ->
+                ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+        },
+        Typeface.BOLD
+    )
 
     private fun bodyFont(style: UiStyle): Typeface = when (style) {
         UiStyle.NOTHING -> Typeface.DEFAULT
