@@ -40,6 +40,11 @@
             android:name=".widget.AlarmReceiver"
             android:exported="false" />
 
+        <service
+            android:name=".widget.ScheduleWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <receiver
             android:name=".widget.BootReceiver"
             android:exported="true">
