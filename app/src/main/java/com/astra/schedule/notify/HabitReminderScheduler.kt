@@ -21,10 +21,22 @@ object HabitReminderScheduler {
 
     private const val PREFS = "habit_reminder_prefs"
     private const val KEY_CODES = "codes"
+    private const val KEY_LAST = "last_reschedule"
 
     private const val HORIZON_DAYS = 7
+    private const val THROTTLE_MS = 10L * 60L * 1000L
 
-    fun reschedule(context: Context) {
+    /**
+     * Пересобирает будильники на неделю вперёд.
+     *
+     * [force] = false используется при плановом обновлении виджета: если
+     * будильники ставили меньше 10 минут назад, повторно их не трогаем.
+     */
+    fun reschedule(context: Context, force: Boolean = true) {
+        val stamp = System.currentTimeMillis()
+        if (!force && stamp - lastReschedule(context) < THROTTLE_MS) return
+        setLastReschedule(context, stamp)
+
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         cancelOld(context, alarmManager)
 
@@ -118,5 +130,14 @@ object HabitReminderScheduler {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { arr.optInt(it) }
         }.getOrDefault(emptyList())
+    }
+
+    private fun lastReschedule(context: Context): Long =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getLong(KEY_LAST, 0L)
+
+    private fun setLastReschedule(context: Context, value: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_LAST, value).apply()
     }
 }

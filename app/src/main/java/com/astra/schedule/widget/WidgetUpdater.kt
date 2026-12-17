@@ -40,6 +40,9 @@ object WidgetUpdater {
             // обновляем их даже если виджетов на экране нет.
             runCatching { com.astra.schedule.notify.LessonNotifier.update(context) }
             runCatching { com.astra.schedule.notify.ReminderScheduler.reschedule(context) }
+            runCatching {
+                com.astra.schedule.notify.HabitReminderScheduler.reschedule(context, force = false)
+            }
         } catch (t: Throwable) {
             logCrash(context, t)
         }
