@@ -37,12 +37,15 @@ class LessonAdapter(
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val card: MaterialCardView = view.findViewById(R.id.lesson_card)
+        val stripe: View = view.findViewById(R.id.lesson_stripe)
         val start: TextView = view.findViewById(R.id.lesson_start)
         val end: TextView = view.findViewById(R.id.lesson_end)
         val duration: TextView = view.findViewById(R.id.lesson_duration)
         val subject: TextView = view.findViewById(R.id.lesson_subject)
         val meta: TextView = view.findViewById(R.id.lesson_meta)
+        val note: TextView = view.findViewById(R.id.lesson_note)
         val type: TextView = view.findViewById(R.id.lesson_type)
+        val badge: TextView = view.findViewById(R.id.lesson_badge)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -65,7 +68,9 @@ class LessonAdapter(
         holder.duration.typeface = smallTypeface
         holder.subject.typeface = displayTypeface
         holder.meta.typeface = bodyTypeface
+        holder.note.typeface = bodyTypeface
         holder.type.typeface = bodyTypeface
+        holder.badge.typeface = bodyTypeface
 
         holder.start.text = lesson.start
         holder.end.text = lesson.end
@@ -81,6 +86,12 @@ class LessonAdapter(
             attrColor(context, if (cyber || material) R.attr.uiAccent else R.attr.uiText)
         )
 
+        // Цветная метка слева: только если пользователь выбрал цвет.
+        val color = LessonPalette.of(lesson.color)
+        holder.stripe.setBackgroundColor(
+            if (lesson.color == 0) android.graphics.Color.TRANSPARENT else color
+        )
+
         val meta = buildString {
             if (lesson.room.isNotBlank()) {
                 append(if (cyber) "[ауд. ${lesson.room}]" else "ауд. ${lesson.room}")
@@ -89,9 +100,16 @@ class LessonAdapter(
                 if (isNotEmpty()) append(" · ")
                 append(lesson.teacher)
             }
+            if (lesson.group.isNotBlank()) {
+                if (isNotEmpty()) append(" · ")
+                append(if (cyber) "[${lesson.group}]" else lesson.group)
+            }
         }
         holder.meta.text = if (cyber) meta.uppercase() else meta
         holder.meta.visibility = if (meta.isBlank()) View.GONE else View.VISIBLE
+
+        holder.note.text = lesson.note
+        holder.note.visibility = if (lesson.note.isBlank()) View.GONE else View.VISIBLE
 
         if (lesson.type.isNotBlank()) {
             holder.type.text = lesson.type
@@ -99,6 +117,8 @@ class LessonAdapter(
         } else {
             holder.type.visibility = View.GONE
         }
+
+        holder.badge.visibility = if (lesson.replaced) View.VISIBLE else View.GONE
 
         val now = TimeUtils.nowMinutes()
         val isToday = lesson.day == TimeUtils.todayIsoDay()

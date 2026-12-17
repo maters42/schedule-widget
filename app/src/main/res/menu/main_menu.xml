@@ -2,12 +2,29 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_search"
+        android:icon="@android:drawable/ic_menu_search"
+        android:title="@string/search_title"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_import_xlsx"
         android:title="@string/import_xlsx"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_import"
         android:title="@string/import_text"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_share"
+        android:title="@string/share_schedule"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_exams"
+        android:title="@string/exams_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_cycle"
+        android:title="@string/cycle_title"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_clear"

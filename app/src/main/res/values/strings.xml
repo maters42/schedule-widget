@@ -118,4 +118,69 @@
     <string name="all_week">Вся неделя</string>
     <string name="shortcut_add">Новая пара</string>
     <string name="shortcut_import">Импорт .xlsx</string>
+
+    <!-- Вкладки -->
+    <string name="nav_homework">ДЗ</string>
+    <string name="nav_habits">Ритм</string>
+
+    <!-- Домашние задания -->
+    <string name="homework_title">Домашние задания</string>
+    <string name="homework_subtitle">Что задали, к какому сроку и что уже сделано.</string>
+    <string name="homework_empty_title">Домашки пока нет</string>
+    <string name="homework_empty_hint">Нажмите «Добавить» и запишите задание — приложение покажет срок и напомнит, если он близко.</string>
+    <string name="add_homework">Добавить задание</string>
+    <string name="edit_homework">Изменить задание</string>
+    <string name="hw_task">Задание</string>
+    <string name="hw_done">Выполнено</string>
+    <string name="hw_due">Срок сдачи</string>
+    <string name="hw_no_due">Срок не указан</string>
+    <string name="hw_due_today">Сегодня, %1$s</string>
+    <string name="hw_due_date">%1$s</string>
+    <string name="hw_clear_due">Убрать срок</string>
+
+    <!-- Привычки -->
+    <string name="habits_title">Привычки</string>
+    <string name="habits_subtitle">Отмечайте каждый день — приложение считает серию.</string>
+    <string name="habits_empty_title">Привычек пока нет</string>
+    <string name="habits_empty_hint">Добавьте то, что хотите делать каждый день: зарядка, чтение, вода. Можно поставить напоминание.</string>
+    <string name="add_habit">Добавить привычку</string>
+    <string name="edit_habit">Изменить привычку</string>
+    <string name="habit_name">Привычка</string>
+    <string name="habit_no_time">Без напоминания</string>
+    <string name="habit_time_at">Напоминание в %1$s</string>
+    <string name="habit_channel">Привычки</string>
+    <string name="habit_channel_desc">Ежедневное напоминание о привычке</string>
+    <string name="habit_notif_title">%1$s</string>
+    <string name="habit_notif_text">Не забудьте отметить: %1$s</string>
+    <string name="habit_reminders_title">Напоминать о привычках</string>
+    <string name="habit_reminders_summary">Ежедневно в выбранное время</string>
+
+    <!-- Пары: замена, заметка, цвет, недели -->
+    <string name="week_label">Неделя</string>
+    <string name="week_every">Каждую неделю</string>
+    <string name="group_hint">Группа (необязательно)</string>
+    <string name="note_hint">Заметка к паре</string>
+    <string name="color_label">Цвет метки</string>
+    <string name="replaced_title">Замена</string>
+    <string name="replaced_summary">Пара перенесена или заменена</string>
+    <string name="replacement_badge">Замена</string>
+    <string name="cycle_title">Недель в цикле</string>
+    <string name="cycle_summary">Сколько недель повторяется расписание</string>
+    <string name="cycle_2">2 недели (числитель/знаменатель)</string>
+    <string name="cycle_3">3 недели</string>
+    <string name="cycle_4">4 недели</string>
+    <string name="week_pick_title">Учебная неделя</string>
+    <string name="exams_title">Зачёты и экзамены</string>
+    <string name="exams_empty">В расписании нет пар с типом «Зачёт» или «Экзамен».</string>
+
+    <!-- Поиск и шаринг -->
+    <string name="search_title">Поиск по расписанию</string>
+    <string name="search_hint">Предмет, аудитория или преподаватель</string>
+    <string name="search_empty">Ничего не найдено</string>
+    <string name="share_schedule">Поделиться расписанием</string>
+    <string name="share_title">Расписание пар</string>
+    <string name="share_chooser">Отправить расписание</string>
+    <string name="share_empty">Расписание пустое — нечего отправлять</string>
+    <string name="week_n">%1$d неделя</string>
+    <string name="habit_required">Введите название привычки</string>
 </resources>

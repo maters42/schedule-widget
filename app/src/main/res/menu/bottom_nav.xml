@@ -5,6 +5,14 @@
         android:icon="@android:drawable/ic_menu_agenda"
         android:title="@string/nav_schedule" />
     <item
+        android:id="@+id/nav_homework"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="@string/nav_homework" />
+    <item
+        android:id="@+id/nav_habits"
+        android:icon="@android:drawable/ic_menu_recent_history"
+        android:title="@string/nav_habits" />
+    <item
         android:id="@+id/nav_import"
         android:icon="@android:drawable/ic_menu_upload"
         android:title="@string/nav_import" />

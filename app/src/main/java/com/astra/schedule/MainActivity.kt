@@ -1,9 +1,11 @@
 package com.astra.schedule
 
+import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -20,15 +22,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.astra.schedule.data.Habit
+import com.astra.schedule.data.Homework
 import com.astra.schedule.data.Lesson
 import com.astra.schedule.data.ScheduleBackup
 import com.astra.schedule.data.ScheduleRepository
 import com.astra.schedule.data.UiStyle
+import com.astra.schedule.notify.HabitReminderScheduler
 import com.astra.schedule.notify.LessonNotifier
 import com.astra.schedule.notify.ReminderScheduler
+import com.astra.schedule.ui.HabitAdapter
+import com.astra.schedule.ui.HomeworkAdapter
 import com.astra.schedule.ui.LessonAdapter
+import com.astra.schedule.ui.LessonPalette
 import com.astra.schedule.util.ScheduleParser
 import com.astra.schedule.util.TimeUtils
 import com.astra.schedule.util.XlsxReader
@@ -51,6 +60,7 @@ import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -76,6 +86,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pageSchedule: View
     private lateinit var pageImport: View
     private lateinit var pageStyle: View
+    private lateinit var pageHomework: View
+    private lateinit var pageHabits: View
+    private lateinit var homeworkAdapter: HomeworkAdapter
+    private lateinit var habitAdapter: HabitAdapter
+    private lateinit var homeworkEmpty: View
+    private lateinit var habitsEmpty: View
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var displayTypeface: Typeface
     private lateinit var cardFile: MaterialCardView
@@ -111,6 +127,7 @@ class MainActivity : AppCompatActivity() {
     // -------- уведомления
     private lateinit var switchStatusNotif: SwitchMaterial
     private lateinit var switchReminders: SwitchMaterial
+    private lateinit var switchHabitReminders: SwitchMaterial
     private lateinit var reminderLeadBox: View
     private lateinit var sliderReminderLead: Slider
     private lateinit var txtReminderLead: TextView
@@ -137,10 +154,12 @@ class MainActivity : AppCompatActivity() {
             pendingNotifAction = null
             if (granted) {
                 action?.invoke()
+                HabitReminderScheduler.reschedule(this)
             } else {
                 // Разрешение не дали — возвращаем переключатели в реальное состояние.
                 switchStatusNotif.isChecked = false
                 switchReminders.isChecked = false
+                switchHabitReminders.isChecked = false
                 Toast.makeText(this, R.string.notif_permission_denied, Toast.LENGTH_LONG).show()
             }
         }
@@ -178,6 +197,8 @@ class MainActivity : AppCompatActivity() {
         bindImportPage()
         bindStylePage()
         bindNotificationSettings()
+        bindHomeworkPage()
+        bindHabitPage()
         bindBottomNav()
         setupWeekBar()
         applyTypography()
@@ -185,6 +206,7 @@ class MainActivity : AppCompatActivity() {
         buildDayChips()
         refresh()
         updateWidget()
+        HabitReminderScheduler.reschedule(this)
         restorePage(savedInstanceState)
         handleIntent(intent)
     }
@@ -228,9 +250,12 @@ class MainActivity : AppCompatActivity() {
         pageSchedule = findViewById(R.id.page_schedule)
         pageImport = findViewById(R.id.page_import)
         pageStyle = findViewById(R.id.page_style)
+        pageHomework = findViewById(R.id.page_homework)
+        pageHabits = findViewById(R.id.page_habits)
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_schedule, R.id.nav_import, R.id.nav_style -> {
+                R.id.nav_schedule, R.id.nav_homework, R.id.nav_habits,
+                R.id.nav_import, R.id.nav_style -> {
                     showPage(item.itemId)
                     true
                 }
@@ -241,13 +266,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPage(itemId: Int) {
         pageSchedule.visibility = if (itemId == R.id.nav_schedule) View.VISIBLE else View.GONE
+        pageHomework.visibility = if (itemId == R.id.nav_homework) View.VISIBLE else View.GONE
+        pageHabits.visibility = if (itemId == R.id.nav_habits) View.VISIBLE else View.GONE
         pageImport.visibility = if (itemId == R.id.nav_import) View.VISIBLE else View.GONE
         pageStyle.visibility = if (itemId == R.id.nav_style) View.VISIBLE else View.GONE
+        if (itemId == R.id.nav_homework) refreshHomework()
+        if (itemId == R.id.nav_habits) refreshHabits()
     }
 
     private fun currentPage(): Int = when {
         ::pageStyle.isInitialized && pageStyle.visibility == View.VISIBLE -> R.id.nav_style
         ::pageImport.isInitialized && pageImport.visibility == View.VISIBLE -> R.id.nav_import
+        ::pageHabits.isInitialized && pageHabits.visibility == View.VISIBLE -> R.id.nav_habits
+        ::pageHomework.isInitialized && pageHomework.visibility == View.VISIBLE -> R.id.nav_homework
         else -> R.id.nav_schedule
     }
 
@@ -346,6 +377,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        switchHabitReminders = findViewById(R.id.switch_habit_reminders)
+        switchHabitReminders.isChecked = ScheduleRepository.habitReminders(this)
+        switchHabitReminders.setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                ensureNotifPermission {
+                    ScheduleRepository.setHabitReminders(this, true)
+                    HabitReminderScheduler.reschedule(this)
+                }
+            } else {
+                ScheduleRepository.setHabitReminders(this, false)
+                HabitReminderScheduler.reschedule(this)
+            }
+        }
+
         val lead = (((ScheduleRepository.reminderLead(this) + 2) / 5) * 5).coerceIn(5, 60)
         sliderReminderLead.value = lead.toFloat()
         txtReminderLead.text = getString(R.string.minutes_value, lead)
@@ -420,7 +465,9 @@ class MainActivity : AppCompatActivity() {
             R.id.style_detroit_name,
             R.id.style_cyberpunk_name,
             R.id.style_material_name,
-            R.id.style_show_time_title
+            R.id.style_show_time_title,
+            R.id.homework_title,
+            R.id.habits_title
         )
         val bodyIds = listOf(
             R.id.header_subtitle,
@@ -429,7 +476,9 @@ class MainActivity : AppCompatActivity() {
             R.id.style_detroit_desc,
             R.id.style_cyberpunk_desc,
             R.id.style_material_desc,
-            R.id.style_show_time_summary
+            R.id.style_show_time_summary,
+            R.id.homework_subtitle,
+            R.id.habits_subtitle
         )
         displayIds.forEach { findViewById<TextView>(it).typeface = display }
         bodyIds.forEach { findViewById<TextView>(it).typeface = body }
@@ -471,6 +520,17 @@ class MainActivity : AppCompatActivity() {
         adapter.style = style
         adapter.displayTypeface = display
         adapter.bodyTypeface = body
+
+        if (::homeworkAdapter.isInitialized) {
+            homeworkAdapter.style = style
+            homeworkAdapter.displayTypeface = display
+            homeworkAdapter.bodyTypeface = body
+        }
+        if (::habitAdapter.isInitialized) {
+            habitAdapter.style = style
+            habitAdapter.displayTypeface = display
+            habitAdapter.bodyTypeface = body
+        }
     }
 
     /** Радиус мелких элементов: чипы, кнопки, бейджи. */
@@ -505,15 +565,22 @@ class MainActivity : AppCompatActivity() {
     private fun updateWeekBar() {
         ScheduleRepository.setDefaultAnchorIfMissing(this)
         val week = ScheduleRepository.activeWeek(this)
-        btnWeek.text = if (ScheduleRepository.isAutoWeek(this)) "Неделя $week · авто" else "Неделя $week"
+        val cycle = ScheduleRepository.cycleWeeks(this)
+        val suffix = if (cycle > 2) "/$cycle" else ""
+        btnWeek.text = if (ScheduleRepository.isAutoWeek(this)) {
+            "Неделя $week$suffix · авто"
+        } else {
+            "Неделя $week$suffix"
+        }
         val group = ScheduleRepository.activeGroup(this)
         btnGroup.text = if (group.isBlank()) "Все группы" else group
     }
 
     private fun cycleWeek() {
-        val next = when (ScheduleRepository.weekOverride(this)) {
+        val cycle = ScheduleRepository.cycleWeeks(this)
+        val next = when (val current = ScheduleRepository.weekOverride(this)) {
             0 -> 1
-            1 -> 2
+            in 1 until cycle -> current + 1
             else -> 0
         }
         ScheduleRepository.setWeekOverride(this, next)
@@ -617,6 +684,9 @@ class MainActivity : AppCompatActivity() {
         }.let {
             if (ScheduleRepository.style(this) == UiStyle.CYBERPUNK) "> ${it.uppercase()}" else it
         }
+
+        if (::homeworkAdapter.isInitialized) refreshHomework()
+        if (::habitAdapter.isInitialized) refreshHabits()
     }
 
     private fun dateForDay(day: Int): String {
@@ -696,13 +766,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importBackup(uri: Uri) {
-        val lessons = runCatching {
+        val backup = runCatching {
             val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: throw IllegalStateException("no stream")
-            ScheduleBackup.fromJson(text)
+            ScheduleBackup.parse(text)
         }.getOrNull()
 
-        if (lessons.isNullOrEmpty()) {
+        if (backup == null ||
+            (backup.lessons.isEmpty() && backup.homework.isNullOrEmpty() && backup.habits.isNullOrEmpty())
+        ) {
             Toast.makeText(this, R.string.backup_import_failed, Toast.LENGTH_LONG).show()
             return
         }
@@ -710,19 +782,22 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.backup_import)
             .setMessage(R.string.backup_replace_question)
-            .setPositiveButton(R.string.replace) { _, _ -> applyBackup(lessons, replace = true) }
-            .setNeutralButton(R.string.add) { _, _ -> applyBackup(lessons, replace = false) }
+            .setPositiveButton(R.string.replace) { _, _ -> applyBackup(backup, replace = true) }
+            .setNeutralButton(R.string.add) { _, _ -> applyBackup(backup, replace = false) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun applyBackup(lessons: List<Lesson>, replace: Boolean) {
-        ScheduleBackup.restore(this, lessons, replace)
+    private fun applyBackup(backup: ScheduleBackup.Backup, replace: Boolean) {
+        ScheduleBackup.restore(this, backup, replace)
         refresh()
+        refreshHomework()
+        refreshHabits()
         updateWidget()
+        HabitReminderScheduler.reschedule(this)
         Toast.makeText(
             this,
-            getString(R.string.backup_import_done, lessons.size),
+            getString(R.string.backup_import_done, backup.lessons.size),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -736,6 +811,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_search -> {
+                showSearchDialog()
+                true
+            }
+            R.id.action_share -> {
+                shareSchedule()
+                true
+            }
+            R.id.action_exams -> {
+                showExams()
+                true
+            }
+            R.id.action_cycle -> {
+                showCycleDialog()
+                true
+            }
             R.id.action_import_xlsx -> {
                 bottomNav.selectedItemId = R.id.nav_import
                 true
@@ -780,6 +871,143 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // ============================================================ Поиск, шаринг, сессия, цикл
+
+    private fun showSearchDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_search, null)
+        val input = view.findViewById<TextInputEditText>(R.id.search_input)
+        val results = view.findViewById<TextView>(R.id.search_results)
+
+        fun render(query: String) {
+            val q = query.trim().lowercase()
+            if (q.isEmpty()) {
+                results.text = getString(R.string.search_hint)
+                return
+            }
+            val week = ScheduleRepository.activeWeek(this)
+            val group = ScheduleRepository.activeGroup(this)
+            val found = ScheduleRepository.load(this)
+                .filter { it.week == 0 || it.week == week }
+                .filter { group.isBlank() || it.group.isBlank() || it.group == group }
+                .filter { lesson ->
+                    listOf(lesson.subject, lesson.room, lesson.teacher, lesson.group, lesson.note, lesson.type)
+                        .any { it.lowercase().contains(q) }
+                }
+                .sortedWith(compareBy({ it.day }, { it.startMin }))
+            results.text = if (found.isEmpty()) {
+                getString(R.string.search_empty)
+            } else {
+                found.joinToString("\n\n") { lesson ->
+                    buildString {
+                        append(TimeUtils.dayName(lesson.day)).append(" · ")
+                        append(TimeUtils.range(lesson.start, lesson.end))
+                        if (lesson.week != 0) {
+                            append(" · ").append(getString(R.string.week_n, lesson.week))
+                        }
+                        append("\n").append(lesson.subject)
+                        if (lesson.room.isNotBlank()) append(" · ауд. ").append(lesson.room)
+                    }
+                }
+            }
+        }
+
+        input.doAfterTextChanged { render(it?.toString().orEmpty()) }
+        render("")
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.search_title)
+            .setView(view)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun shareSchedule() {
+        val lessons = ScheduleRepository.load(this)
+        if (lessons.isEmpty()) {
+            Toast.makeText(this, R.string.share_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val text = buildString {
+            append(getString(R.string.share_title)).append("\n")
+            val weeks = lessons.map { it.week }.distinct().sorted()
+            for (week in weeks) {
+                if (weeks.size > 1) {
+                    append("\n")
+                    append(
+                        if (week == 0) getString(R.string.week_every)
+                        else getString(R.string.week_n, week)
+                    )
+                    append("\n")
+                }
+                for (day in 1..7) {
+                    val list = lessons
+                        .filter { it.week == week && it.day == day }
+                        .sortedBy { it.startMin }
+                    if (list.isEmpty()) continue
+                    append("\n").append(TimeUtils.dayName(day)).append("\n")
+                    list.forEach { lesson ->
+                        append("  ").append(lesson.start).append("–").append(lesson.end).append("  ")
+                        if (lesson.group.isNotBlank()) append(lesson.group).append(": ")
+                        append(lesson.subject)
+                        if (lesson.room.isNotBlank()) append(" · ауд. ").append(lesson.room)
+                        append("\n")
+                    }
+                }
+            }
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_title))
+            putExtra(Intent.EXTRA_TEXT, text.trim())
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_chooser)))
+    }
+
+    private fun showExams() {
+        val exams = ScheduleRepository.exams(this)
+        val message = if (exams.isEmpty()) {
+            getString(R.string.exams_empty)
+        } else {
+            exams.joinToString("\n\n") { lesson ->
+                buildString {
+                    append(TimeUtils.dayName(lesson.day)).append(", ")
+                    append(TimeUtils.range(lesson.start, lesson.end))
+                    append("\n").append(lesson.subject)
+                    if (lesson.type.isNotBlank()) append(" · ").append(lesson.type)
+                    if (lesson.room.isNotBlank()) append(" · ауд. ").append(lesson.room)
+                }
+            }
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.exams_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showCycleDialog() {
+        val current = ScheduleRepository.cycleWeeks(this)
+        val items = arrayOf(
+            getString(R.string.cycle_2),
+            getString(R.string.cycle_3),
+            getString(R.string.cycle_4)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.cycle_title)
+            .setSingleChoiceItems(items, (current - 2).coerceIn(0, 2)) { dialog, which ->
+                val weeks = which + 2
+                ScheduleRepository.setCycleWeeks(this, weeks)
+                if (ScheduleRepository.weekOverride(this) > weeks) {
+                    ScheduleRepository.setWeekOverride(this, 0)
+                }
+                dialog.dismiss()
+                refresh()
+                updateWidget()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     // ============================================================ Диалог пары
 
     private fun showLessonDialog(existing: Lesson?) {
@@ -793,6 +1021,11 @@ class MainActivity : AppCompatActivity() {
         val inputStart = view.findViewById<TextInputEditText>(R.id.input_start)
         val inputEnd = view.findViewById<TextInputEditText>(R.id.input_end)
         val daySpinner = view.findViewById<Spinner>(R.id.input_day)
+        val weekSpinner = view.findViewById<Spinner>(R.id.input_week)
+        val inputGroup = view.findViewById<TextInputEditText>(R.id.input_group)
+        val inputNote = view.findViewById<TextInputEditText>(R.id.input_note)
+        val switchReplaced = view.findViewById<SwitchMaterial>(R.id.switch_replaced)
+        val colorRow = view.findViewById<LinearLayout>(R.id.lesson_colors)
         val btnDelete = view.findViewById<MaterialButton>(R.id.btn_delete)
         val btnCancel = view.findViewById<MaterialButton>(R.id.btn_cancel)
         val btnSave = view.findViewById<MaterialButton>(R.id.btn_save)
@@ -804,6 +1037,17 @@ class MainActivity : AppCompatActivity() {
             this, android.R.layout.simple_spinner_dropdown_item, TimeUtils.FULL_DAYS
         )
 
+        val cycle = ScheduleRepository.cycleWeeks(this)
+        val weekOptions = buildList {
+            add(getString(R.string.week_every))
+            for (w in 1..cycle) add(getString(R.string.week_n, w))
+        }
+        weekSpinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, weekOptions
+        )
+
+        var color = 0
+
         if (existing != null) {
             inputSubject.setText(existing.subject)
             inputRoom.setText(existing.room)
@@ -811,12 +1055,18 @@ class MainActivity : AppCompatActivity() {
             inputStart.setText(existing.start)
             inputEnd.setText(existing.end)
             daySpinner.setSelection((existing.day - 1).coerceIn(0, 6))
+            weekSpinner.setSelection(existing.week.coerceIn(0, weekOptions.lastIndex))
+            inputGroup.setText(existing.group)
+            inputNote.setText(existing.note)
+            switchReplaced.isChecked = existing.replaced
+            color = existing.color
             btnDelete.visibility = View.VISIBLE
         } else {
             inputStart.setText("09:00")
             inputEnd.setText("10:30")
             daySpinner.setSelection((selectedDay - 1).coerceIn(0, 6))
         }
+        buildColorRow(colorRow, color) { color = it }
 
         inputStart.setOnClickListener { pickTime(inputStart) }
         inputEnd.setOnClickListener { pickTime(inputEnd) }
@@ -862,12 +1112,17 @@ class MainActivity : AppCompatActivity() {
             val lesson = Lesson(
                 id = existing?.id ?: 0L,
                 day = daySpinner.selectedItemPosition + 1,
+                week = weekSpinner.selectedItemPosition.coerceIn(0, 4),
+                group = inputGroup.text?.toString()?.trim().orEmpty(),
                 start = start,
                 end = end,
                 subject = subject,
                 room = inputRoom.text?.toString()?.trim().orEmpty(),
                 teacher = inputTeacher.text?.toString()?.trim().orEmpty(),
-                type = type
+                type = type,
+                replaced = switchReplaced.isChecked,
+                note = inputNote.text?.toString()?.trim().orEmpty(),
+                color = color
             )
 
             ScheduleRepository.upsert(this, lesson)
@@ -912,6 +1167,298 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // ============================================================ Домашние задания
+
+    private fun bindHomeworkPage() {
+        homeworkEmpty = findViewById(R.id.homework_empty)
+        homeworkAdapter = HomeworkAdapter(
+            onToggle = { item, checked ->
+                ScheduleRepository.setHomeworkDone(this, item.id, checked)
+                refreshHomework()
+            },
+            onClick = { showHomeworkDialog(it) },
+            onLongClick = { item -> confirmDeleteHomework(item) }
+        )
+        findViewById<RecyclerView>(R.id.homework_list).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = homeworkAdapter
+        }
+        findViewById<ExtendedFloatingActionButton>(R.id.fab_homework)
+            .setOnClickListener { showHomeworkDialog(null) }
+        refreshHomework()
+    }
+
+    private fun refreshHomework() {
+        if (!::homeworkAdapter.isInitialized) return
+        val items = ScheduleRepository.sortedHomework(this)
+        homeworkAdapter.items = items
+        homeworkEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun confirmDeleteHomework(item: Homework) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.delete_confirm)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                ScheduleRepository.deleteHomework(this, item.id)
+                refreshHomework()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showHomeworkDialog(existing: Homework?) {
+        val view = layoutInflater.inflate(R.layout.dialog_homework, null)
+        val subjectLayout = view.findViewById<TextInputLayout>(R.id.hw_subject_layout)
+        val subjectInput = view.findViewById<MaterialAutoCompleteTextView>(R.id.hw_subject)
+        val taskInput = view.findViewById<TextInputEditText>(R.id.hw_task)
+        val dueBtn = view.findViewById<MaterialButton>(R.id.hw_due_btn)
+        val doneSwitch = view.findViewById<SwitchMaterial>(R.id.hw_done)
+        val btnDelete = view.findViewById<MaterialButton>(R.id.hw_delete)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.hw_cancel)
+        val btnSave = view.findViewById<MaterialButton>(R.id.hw_save)
+
+        val subjects = ScheduleRepository.subjects(this)
+        if (subjects.isNotEmpty()) subjectInput.setSimpleItems(subjects.toTypedArray())
+
+        var due = existing?.due ?: 0L
+        fun renderDue() {
+            dueBtn.text = if (due > 0L) {
+                getString(
+                    R.string.hw_due_date,
+                    SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(due))
+                )
+            } else {
+                getString(R.string.hw_no_due)
+            }
+        }
+
+        if (existing != null) {
+            subjectInput.setText(existing.subject)
+            taskInput.setText(existing.task)
+            doneSwitch.isChecked = existing.done
+            btnDelete.visibility = View.VISIBLE
+        }
+        renderDue()
+
+        dueBtn.setOnClickListener {
+            val cal = Calendar.getInstance().apply { if (due > 0L) timeInMillis = due }
+            DatePickerDialog(
+                this,
+                { _, year, month, day ->
+                    due = Calendar.getInstance().apply {
+                        set(year, month, day, 0, 0, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    renderDue()
+                },
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH),
+                cal.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+        dueBtn.setOnLongClickListener {
+            due = 0L
+            renderDue()
+            true
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(if (existing == null) R.string.add_homework else R.string.edit_homework)
+            .setView(view)
+            .setCancelable(true)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnDelete.setOnClickListener {
+            if (existing != null) {
+                ScheduleRepository.deleteHomework(this, existing.id)
+                refreshHomework()
+            }
+            dialog.dismiss()
+        }
+        btnSave.setOnClickListener {
+            val subject = subjectInput.text?.toString()?.trim().orEmpty()
+            if (subject.isEmpty()) {
+                subjectLayout.error = getString(R.string.subject_required)
+                subjectInput.requestFocus()
+                return@setOnClickListener
+            }
+            subjectLayout.error = null
+            ScheduleRepository.upsertHomework(
+                this,
+                Homework(
+                    id = existing?.id ?: 0L,
+                    subject = subject,
+                    task = taskInput.text?.toString()?.trim().orEmpty(),
+                    due = due,
+                    done = doneSwitch.isChecked
+                )
+            )
+            dialog.dismiss()
+            refreshHomework()
+        }
+
+        dialog.show()
+    }
+
+    // ============================================================ Привычки
+
+    private fun bindHabitPage() {
+        habitsEmpty = findViewById(R.id.habits_empty)
+        habitAdapter = HabitAdapter(
+            onToggle = { habit, checked ->
+                val done = ScheduleRepository.isHabitDone(this, habit.id)
+                if (done != checked) ScheduleRepository.toggleHabit(this, habit.id)
+                refreshHabits()
+            },
+            onClick = { showHabitDialog(it) },
+            onLongClick = { habit -> confirmDeleteHabit(habit) }
+        )
+        findViewById<RecyclerView>(R.id.habit_list).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = habitAdapter
+        }
+        findViewById<ExtendedFloatingActionButton>(R.id.fab_habit)
+            .setOnClickListener { showHabitDialog(null) }
+        refreshHabits()
+    }
+
+    private fun refreshHabits() {
+        if (!::habitAdapter.isInitialized) return
+        val items = ScheduleRepository.loadHabits(this)
+        habitAdapter.items = items
+        habitsEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun confirmDeleteHabit(habit: Habit) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.delete_confirm)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                ScheduleRepository.deleteHabit(this, habit.id)
+                HabitReminderScheduler.reschedule(this)
+                refreshHabits()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showHabitDialog(existing: Habit?) {
+        val view = layoutInflater.inflate(R.layout.dialog_habit, null)
+        val nameLayout = view.findViewById<TextInputLayout>(R.id.habit_name_layout)
+        val nameInput = view.findViewById<TextInputEditText>(R.id.habit_name)
+        val timeBtn = view.findViewById<MaterialButton>(R.id.habit_time_btn)
+        val colors = view.findViewById<LinearLayout>(R.id.habit_colors)
+        val btnDelete = view.findViewById<MaterialButton>(R.id.habit_delete)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.habit_cancel)
+        val btnSave = view.findViewById<MaterialButton>(R.id.habit_save)
+
+        if (existing != null) {
+            nameInput.setText(existing.name)
+            btnDelete.visibility = View.VISIBLE
+        }
+
+        var time = existing?.time.orEmpty()
+        var color = existing?.color ?: 0
+
+        fun renderTime() {
+            timeBtn.text = if (time.isBlank()) {
+                getString(R.string.habit_no_time)
+            } else {
+                getString(R.string.habit_time_at, time)
+            }
+        }
+        renderTime()
+
+        timeBtn.setOnClickListener {
+            val minutes = if (time.isBlank()) 20 * 60 else TimeUtils.toMinutes(time)
+            TimePickerDialog(
+                this,
+                { _, hour, minute ->
+                    time = TimeUtils.fromMinutes(hour * 60 + minute)
+                    renderTime()
+                },
+                minutes / 60, minutes % 60, true
+            ).show()
+        }
+        timeBtn.setOnLongClickListener {
+            time = ""
+            renderTime()
+            true
+        }
+
+        buildColorRow(colors, color) { color = it }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(if (existing == null) R.string.add_habit else R.string.edit_habit)
+            .setView(view)
+            .setCancelable(true)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnDelete.setOnClickListener {
+            if (existing != null) {
+                ScheduleRepository.deleteHabit(this, existing.id)
+                HabitReminderScheduler.reschedule(this)
+                refreshHabits()
+            }
+            dialog.dismiss()
+        }
+        btnSave.setOnClickListener {
+            val name = nameInput.text?.toString()?.trim().orEmpty()
+            if (name.isEmpty()) {
+                nameLayout.error = getString(R.string.habit_required)
+                nameInput.requestFocus()
+                return@setOnClickListener
+            }
+            nameLayout.error = null
+            ScheduleRepository.upsertHabit(
+                this,
+                Habit(
+                    id = existing?.id ?: 0L,
+                    name = name,
+                    time = time,
+                    color = color
+                )
+            )
+            HabitReminderScheduler.reschedule(this)
+            dialog.dismiss()
+            refreshHabits()
+        }
+
+        dialog.show()
+    }
+
+    /** Ряд цветных кружков для выбора метки. */
+    private fun buildColorRow(
+        container: LinearLayout,
+        selected: Int,
+        onPick: (Int) -> Unit
+    ) {
+        container.removeAllViews()
+        val size = dp(32f).toInt()
+        for (i in 0 until LessonPalette.size) {
+            val fill = if (i == 0) attrColor(R.attr.uiAccent) else LessonPalette.of(i)
+            val dot = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = dp(8f).toInt()
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(fill)
+                    setStroke(
+                        dp(if (i == selected) 3f else 1f).toInt(),
+                        if (i == selected) attrColor(R.attr.uiText) else attrColor(R.attr.uiStroke)
+                    )
+                }
+                setOnClickListener {
+                    onPick(i)
+                    buildColorRow(container, i, onPick)
+                }
+            }
+            container.addView(dot)
+        }
     }
 
     // ============================================================ Вкладка Импорт
