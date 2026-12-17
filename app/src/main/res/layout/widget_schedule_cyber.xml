@@ -10,7 +10,7 @@
     android:background="@drawable/widget_bg_cyber"
     android:orientation="vertical"
     android:paddingStart="12dp"
-    android:paddingTop="8dp"
+    android:paddingTop="7dp"
     android:paddingEnd="12dp"
     android:paddingBottom="8dp">
 
@@ -45,7 +45,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -64,7 +64,7 @@
                 android:format24Hour="HH:mm"
                 android:includeFontPadding="false"
                 android:textColor="#8C00F0FF"
-                android:textSize="25sp"
+                android:textSize="23sp"
                 android:textStyle="bold"
                 android:translationX="-1dp"
                 android:translationY="1dp" />
@@ -78,7 +78,7 @@
                 android:format24Hour="HH:mm"
                 android:includeFontPadding="false"
                 android:textColor="#70FF2B4D"
-                android:textSize="25sp"
+                android:textSize="23sp"
                 android:textStyle="bold"
                 android:translationX="1dp"
                 android:translationY="-1dp" />
@@ -97,7 +97,7 @@
                 android:shadowDy="0"
                 android:shadowRadius="10"
                 android:textColor="@color/cyber_accent"
-                android:textSize="25sp"
+                android:textSize="23sp"
                 android:textStyle="bold" />
         </FrameLayout>
 
@@ -144,7 +144,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="5dp"
         android:background="@color/cyber_stroke"
         android:orientation="vertical" />
 
