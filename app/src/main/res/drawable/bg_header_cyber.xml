@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#0D0623"
+                android:endColor="@color/cyber_bg"
+                android:startColor="#1A0B3D" />
+        </shape>
+    </item>
+    <!-- Неоновая кромка cyan → magenta под шапкой. -->
+    <item
+        android:gravity="bottom"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:endColor="@color/cyber_accent2"
+                android:startColor="@color/cyber_accent" />
+        </shape>
+    </item>
+</layer-list>

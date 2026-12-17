@@ -74,6 +74,6 @@
     <string name="style_detroit_desc">Промышленный контраст, прямые углы, янтарный акцент, Russo One.</string>
     <string name="style_cyberpunk">Cyberpunk</string>
     <string name="style_cyberpunk_desc">Неон на тёмно-фиолетовом, моношрифт JetBrains Mono.</string>
-    <string name="show_time_title">Время в виджете</string>
-    <string name="show_time_summary">Показывать время и длительность пары</string>
+    <string name="show_time_title">Часы в виджете</string>
+    <string name="show_time_summary">Показывать текущее время на главном экране</string>
 </resources>

@@ -191,7 +191,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/save"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="?attr/uiRadiusSmall" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

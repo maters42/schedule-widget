@@ -9,7 +9,7 @@
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="?attr/uiCard"
-    app:cardCornerRadius="18dp"
+    app:cardCornerRadius="?attr/uiRadiusCard"
     app:cardElevation="0dp"
     app:strokeColor="?attr/uiStroke"
     app:strokeWidth="1dp">

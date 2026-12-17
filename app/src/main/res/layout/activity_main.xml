@@ -21,7 +21,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_header"
+                android:background="?attr/uiHeaderBg"
                 android:orientation="vertical"
                 android:paddingStart="20dp"
                 android:paddingEnd="12dp"
@@ -37,16 +37,31 @@
                     android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
                     app:title="" />
 
-                <TextView
-                    android:id="@+id/header_title"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="-4dp"
-                    android:letterSpacing="0.01"
-                    android:text="@string/header_title"
-                    android:textColor="?attr/uiText"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="3dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="?attr/uiAccent"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/header_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:letterSpacing="0.01"
+                        android:text="@string/header_title"
+                        android:textColor="?attr/uiText"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/header_subtitle"
@@ -96,7 +111,7 @@
                     android:text="Неделя 1"
                     android:textAllCaps="false"
                     android:textSize="13sp"
-                    app:cornerRadius="20dp"
+                    app:cornerRadius="?attr/uiRadiusSmall"
                     app:strokeColor="?attr/uiStroke" />
 
                 <com.google.android.material.button.MaterialButton
@@ -110,7 +125,7 @@
                     android:text="Все группы"
                     android:textAllCaps="false"
                     android:textSize="13sp"
-                    app:cornerRadius="20dp"
+                    app:cornerRadius="?attr/uiRadiusSmall"
                     app:strokeColor="?attr/uiStroke" />
             </LinearLayout>
 
@@ -222,7 +237,7 @@
                     android:text="@string/pick_file"
                     android:textAllCaps="false"
                     android:textSize="16sp"
-                    app:cornerRadius="16dp"
+                    app:cornerRadius="?attr/uiRadiusSmall"
                     app:icon="@android:drawable/ic_menu_upload"
                     app:iconGravity="textStart" />
 
@@ -233,7 +248,7 @@
                     android:layout_marginTop="14dp"
                     android:visibility="gone"
                     app:cardBackgroundColor="?attr/uiCard"
-                    app:cardCornerRadius="18dp"
+                    app:cardCornerRadius="?attr/uiRadiusCard"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/uiStroke"
                     app:strokeWidth="1dp">
@@ -449,7 +464,7 @@
                     android:textAllCaps="false"
                     android:textSize="16sp"
                     android:visibility="gone"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="?attr/uiRadiusSmall" />
 
                 <TextView
                     android:id="@+id/txt_result"
@@ -477,7 +492,7 @@
                         android:layout_weight="1"
                         android:text="@string/replace"
                         android:textAllCaps="false"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="?attr/uiRadiusSmall" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_add"
@@ -487,7 +502,7 @@
                         android:layout_weight="1"
                         android:text="@string/add"
                         android:textAllCaps="false"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="?attr/uiRadiusSmall" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -536,7 +551,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="?attr/uiCard"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="?attr/uiRadiusCard"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/uiStroke"
                     app:strokeWidth="1dp">
@@ -547,6 +562,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="14dp">
+
+                        <include
+                            layout="@layout/style_preview_nothing"
+                            android:layout_width="96dp"
+                            android:layout_height="62dp"
+                            android:layout_marginEnd="12dp" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -594,7 +615,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="?attr/uiCard"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="?attr/uiRadiusCard"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/uiStroke"
                     app:strokeWidth="1dp">
@@ -605,6 +626,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="14dp">
+
+                        <include
+                            layout="@layout/style_preview_detroit"
+                            android:layout_width="96dp"
+                            android:layout_height="62dp"
+                            android:layout_marginEnd="12dp" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -652,7 +679,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="?attr/uiCard"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="?attr/uiRadiusCard"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/uiStroke"
                     app:strokeWidth="1dp">
@@ -663,6 +690,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="14dp">
+
+                        <include
+                            layout="@layout/style_preview_cyber"
+                            android:layout_width="96dp"
+                            android:layout_height="62dp"
+                            android:layout_marginEnd="12dp" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -707,7 +740,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
                     app:cardBackgroundColor="?attr/uiCard"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="?attr/uiRadiusCard"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/uiStroke"
                     app:strokeWidth="1dp">

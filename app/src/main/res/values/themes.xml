@@ -16,6 +16,10 @@
         <item name="uiChipOn">@color/primary</item>
         <item name="uiOnChip">#000000</item>
 
+        <item name="uiRadiusCard">18dp</item>
+        <item name="uiRadiusSmall">20dp</item>
+        <item name="uiHeaderBg">@drawable/bg_header_nothing</item>
+
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">#000000</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -49,6 +53,10 @@
         <item name="uiChipOn">@color/detroit_accent</item>
         <item name="uiOnChip">@color/detroit_bg</item>
 
+        <item name="uiRadiusCard">2dp</item>
+        <item name="uiRadiusSmall">0dp</item>
+        <item name="uiHeaderBg">@drawable/bg_header_detroit</item>
+
         <item name="colorPrimary">@color/detroit_accent</item>
         <item name="colorOnPrimary">@color/detroit_bg</item>
         <item name="colorPrimaryContainer">@color/detroit_current_bg</item>
@@ -79,6 +87,10 @@
         <item name="uiCurrent">@color/cyber_current_bg</item>
         <item name="uiChipOn">@color/cyber_accent</item>
         <item name="uiOnChip">@color/cyber_bg</item>
+
+        <item name="uiRadiusCard">12dp</item>
+        <item name="uiRadiusSmall">8dp</item>
+        <item name="uiHeaderBg">@drawable/bg_header_cyber</item>
 
         <item name="colorPrimary">@color/cyber_accent</item>
         <item name="colorOnPrimary">@color/cyber_bg</item>

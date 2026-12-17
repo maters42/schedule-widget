@@ -6,17 +6,17 @@
     android:background="@drawable/widget_row_plain"
     android:orientation="horizontal"
     android:paddingStart="7dp"
-    android:paddingTop="4dp"
+    android:paddingTop="5dp"
     android:paddingEnd="7dp"
-    android:paddingBottom="4dp">
+    android:paddingBottom="5dp">
 
     <TextView
         android:id="@+id/row_bar"
         android:layout_width="3dp"
         android:layout_height="match_parent"
         android:layout_marginEnd="8dp"
-        android:minHeight="24dp"
-        android:background="@drawable/widget_bar" />
+        android:background="@drawable/widget_bar"
+        android:minHeight="28dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -29,10 +29,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/handjet"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:text="Предмет"
+            android:text="Математика"
             android:textColor="@color/widget_text"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -40,6 +42,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/handjet"
+            android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="09:00–10:30 · 1 ч 30 мин"
             android:textColor="@color/widget_text_secondary"
@@ -50,6 +54,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/handjet"
+            android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="ауд. 305"
             android:textColor="@color/widget_accent"

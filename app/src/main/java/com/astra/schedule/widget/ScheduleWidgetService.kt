@@ -29,14 +29,12 @@ class ScheduleRowFactory(private val context: Context) :
     private var lessons: List<Lesson> = emptyList()
     private var now: Int = TimeUtils.nowMinutes()
     private var style: WidgetStyle = WidgetStyle.of(ScheduleRepository.style(context))
-    private var showTime: Boolean = ScheduleRepository.showTime(context)
 
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
         now = TimeUtils.nowMinutes()
         style = WidgetStyle.of(ScheduleRepository.style(context))
-        showTime = ScheduleRepository.showTime(context)
         lessons = runCatching {
             ScheduleRepository.lessonsForDay(context, TimeUtils.todayIsoDay())
         }.getOrDefault(emptyList())
@@ -64,16 +62,10 @@ class ScheduleRowFactory(private val context: Context) :
         val isPast = row.endMin <= now
 
         rv.setTextViewText(R.id.row_main, row.subject.ifBlank { "Пара" })
-
-        if (showTime) {
-            rv.setViewVisibility(R.id.row_info, View.VISIBLE)
-            rv.setTextViewText(
-                R.id.row_info,
-                TimeUtils.range(row.start, row.end) + " · " + TimeUtils.duration(row.durationMin)
-            )
-        } else {
-            rv.setViewVisibility(R.id.row_info, View.GONE)
-        }
+        rv.setTextViewText(
+            R.id.row_info,
+            TimeUtils.range(row.start, row.end) + " · " + TimeUtils.duration(row.durationMin)
+        )
 
         val roomText = buildString {
             if (row.room.isNotBlank()) append("ауд. ${row.room}")

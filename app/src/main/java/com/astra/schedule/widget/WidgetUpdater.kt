@@ -100,7 +100,14 @@ object WidgetUpdater {
         val week = ScheduleRepository.activeWeek(context)
         views.setTextViewText(
             R.id.widget_title,
-            "${TimeUtils.dayName(today, short = true)} · $week нед"
+            style.titlePrefix + "${TimeUtils.dayName(today, short = true)} · $week нед".uppercase()
+        )
+
+        // Часы — как в обычных виджетах; TextClock сам тикает каждую минуту,
+        // поэтому виджет не нужно будить ради смены времени.
+        views.setViewVisibility(
+            R.id.widget_clock,
+            if (showTime) View.VISIBLE else View.GONE
         )
 
         val badge: String = when {
@@ -108,7 +115,7 @@ object WidgetUpdater {
             upcoming.isNotEmpty() -> "+${(upcoming.first().startMin - now).coerceAtLeast(0)} мин"
             else -> ""
         }
-        if (!showTime || badge.isBlank()) {
+        if (badge.isBlank()) {
             views.setViewVisibility(R.id.widget_badge, View.GONE)
         } else {
             views.setViewVisibility(R.id.widget_badge, View.VISIBLE)

@@ -5,10 +5,10 @@
     android:layout_height="wrap_content"
     android:background="@drawable/widget_row_plain_detroit"
     android:orientation="horizontal"
-    android:paddingStart="6dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="6dp"
-    android:paddingBottom="4dp">
+    android:paddingStart="7dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="7dp"
+    android:paddingBottom="5dp">
 
     <TextView
         android:id="@+id/row_bar"
@@ -16,7 +16,7 @@
         android:layout_height="match_parent"
         android:layout_marginEnd="8dp"
         android:background="@drawable/widget_bar_detroit"
-        android:minHeight="24dp" />
+        android:minHeight="28dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,9 +31,9 @@
             android:ellipsize="end"
             android:fontFamily="@font/russo_one"
             android:maxLines="1"
-            android:text="Предмет"
+            android:text="Математика"
             android:textColor="@color/detroit_text"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/row_info"
@@ -41,10 +41,11 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/russo_one"
+            android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="09:00–10:30 · 1 ч 30 мин"
             android:textColor="@color/detroit_text_secondary"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/row_room"
@@ -52,9 +53,10 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/russo_one"
+            android:letterSpacing="0.06"
             android:maxLines="1"
-            android:text="ауд. 305"
+            android:text="АУД. 305"
             android:textColor="@color/detroit_accent"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
     </LinearLayout>
 </LinearLayout>

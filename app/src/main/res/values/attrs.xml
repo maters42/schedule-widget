@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Палитра активного стиля. Значения задаются в themes.xml:
+    <!-- Цвета интерфейса активного стиля. Значения задаются в themes.xml:
          Nothing (базовая тема), Detroit, Cyberpunk. -->
     <attr name="uiBg" format="color" />
     <attr name="uiCard" format="color" />
@@ -12,4 +12,10 @@
     <attr name="uiCurrent" format="color" />
     <attr name="uiChipOn" format="color" />
     <attr name="uiOnChip" format="color" />
+
+    <!-- Геометрия и декор: у каждого стиля своя форма, поэтому радиусы
+         вынесены в тему, а не зашиты в layout'ы. -->
+    <attr name="uiRadiusCard" format="dimension" />
+    <attr name="uiRadiusSmall" format="dimension" />
+    <attr name="uiHeaderBg" format="reference" />
 </resources>

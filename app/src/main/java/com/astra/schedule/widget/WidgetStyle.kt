@@ -22,7 +22,9 @@ internal class WidgetStyle(
     @DrawableRes val bar: Int,
     @DrawableRes val barPast: Int,
     @DrawableRes val rowPlain: Int,
-    @DrawableRes val rowCurrent: Int
+    @DrawableRes val rowCurrent: Int,
+    /** Префикс заголовка: у Cyberpunk это «// », у остальных пусто. */
+    val titlePrefix: String
 ) {
     companion object {
         fun of(style: UiStyle): WidgetStyle = when (style) {
@@ -36,7 +38,8 @@ internal class WidgetStyle(
                 bar = R.drawable.widget_bar,
                 barPast = R.drawable.widget_bar_past,
                 rowPlain = R.drawable.widget_row_plain,
-                rowCurrent = R.drawable.widget_row_current
+                rowCurrent = R.drawable.widget_row_current,
+                titlePrefix = ""
             )
             UiStyle.DETROIT -> WidgetStyle(
                 layout = R.layout.widget_schedule_detroit,
@@ -48,7 +51,8 @@ internal class WidgetStyle(
                 bar = R.drawable.widget_bar_detroit,
                 barPast = R.drawable.widget_bar_past_detroit,
                 rowPlain = R.drawable.widget_row_plain_detroit,
-                rowCurrent = R.drawable.widget_row_current_detroit
+                rowCurrent = R.drawable.widget_row_current_detroit,
+                titlePrefix = ""
             )
             UiStyle.CYBERPUNK -> WidgetStyle(
                 layout = R.layout.widget_schedule_cyber,
@@ -60,7 +64,8 @@ internal class WidgetStyle(
                 bar = R.drawable.widget_bar_cyber,
                 barPast = R.drawable.widget_bar_past_cyber,
                 rowPlain = R.drawable.widget_row_plain_cyber,
-                rowCurrent = R.drawable.widget_row_current_cyber
+                rowCurrent = R.drawable.widget_row_current_cyber,
+                titlePrefix = "// "
             )
         }
     }

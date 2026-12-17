@@ -280,9 +280,33 @@ class MainActivity : AppCompatActivity() {
         btnWeek.typeface = display
         btnGroup.typeface = display
 
+        // Заголовок шапки: у Detroit — капсом, у Cyberpunk — с «//» как в терминале.
+        val header = findViewById<TextView>(R.id.header_title)
+        val rawTitle = getString(R.string.header_title)
+        header.text = when (style) {
+            UiStyle.DETROIT -> rawTitle.uppercase()
+            UiStyle.CYBERPUNK -> "// $rawTitle"
+            UiStyle.NOTHING -> rawTitle
+        }
+        header.letterSpacing = when (style) {
+            UiStyle.NOTHING -> 0.01f
+            UiStyle.DETROIT -> 0.1f
+            UiStyle.CYBERPUNK -> 0.02f
+        }
+
+        // Форма FAB и чипов повторяет геометрию стиля.
+        findViewById<ExtendedFloatingActionButton>(R.id.fab).cornerRadius = dp(smallRadius(style)).toInt()
+
         adapter.style = style
         adapter.displayTypeface = display
         adapter.bodyTypeface = body
+    }
+
+    /** Радиус мелких элементов: чипы, кнопки, бейджи. */
+    private fun smallRadius(style: UiStyle): Float = when (style) {
+        UiStyle.NOTHING -> 20f
+        UiStyle.DETROIT -> 0f
+        UiStyle.CYBERPUNK -> 8f
     }
 
     /** Значение цветового атрибута активной темы. */
@@ -357,10 +381,14 @@ class MainActivity : AppCompatActivity() {
                 isClickable = true
                 isChipIconVisible = false
                 isCheckedIconVisible = false
+                isAllCaps = ScheduleRepository.style(this@MainActivity) == UiStyle.DETROIT
                 chipStrokeWidth = dp(1f)
                 chipStrokeColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_stroke)
                 chipBackgroundColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_bg)
                 setTextColor(ContextCompat.getColorStateList(this@MainActivity, R.color.chip_text))
+                shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                    .setAllCornerSizes(dp(smallRadius(ScheduleRepository.style(this@MainActivity))))
+                    .build()
                 textSize = 14f
                 typeface = displayTypeface
                 setEnsureMinTouchTargetSize(false)
