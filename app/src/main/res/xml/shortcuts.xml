@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_notif"
+        android:shortcutId="new_lesson"
+        android:shortcutLongLabel="@string/shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_add">
+        <intent
+            android:action="com.astra.schedule.NEW_LESSON"
+            android:targetClass="com.astra.schedule.MainActivity"
+            android:targetPackage="com.astra.schedule" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_notif"
+        android:shortcutId="import_xlsx"
+        android:shortcutLongLabel="@string/shortcut_import"
+        android:shortcutShortLabel="@string/shortcut_import">
+        <intent
+            android:action="com.astra.schedule.IMPORT_XLSX"
+            android:targetClass="com.astra.schedule.MainActivity"
+            android:targetPackage="com.astra.schedule" />
+    </shortcut>
+</shortcuts>

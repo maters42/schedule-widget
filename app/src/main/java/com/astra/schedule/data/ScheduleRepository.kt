@@ -21,6 +21,10 @@ object ScheduleRepository {
     private const val KEY_GROUP = "active_group"
     private const val KEY_STYLE = "ui_style"
     private const val KEY_SHOW_TIME = "show_time"
+    private const val KEY_STATUS_NOTIF = "status_notification"
+    private const val KEY_REMINDERS = "reminders_enabled"
+    private const val KEY_REMIND_LEAD = "reminder_lead"
+    private const val KEY_NOTIF_ASKED = "notif_asked"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -144,6 +148,38 @@ object ScheduleRepository {
 
     fun setShowTime(context: Context, show: Boolean) {
         prefs(context).edit().putBoolean(KEY_SHOW_TIME, show).apply()
+    }
+
+    /** Постоянное уведомление «что идёт сейчас / что дальше». */
+    fun statusNotification(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_STATUS_NOTIF, true)
+
+    fun setStatusNotification(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_STATUS_NOTIF, on).apply()
+    }
+
+    /** Напоминания перед парой. */
+    fun remindersEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_REMINDERS, false)
+
+    fun setRemindersEnabled(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_REMINDERS, on).apply()
+    }
+
+    /** За сколько минут до пары напоминать. */
+    fun reminderLead(context: Context): Int =
+        prefs(context).getInt(KEY_REMIND_LEAD, 10).coerceIn(1, 60)
+
+    fun setReminderLead(context: Context, minutes: Int) {
+        prefs(context).edit().putInt(KEY_REMIND_LEAD, minutes.coerceIn(1, 60)).apply()
+    }
+
+    /** Спрашивали ли уже разрешение на уведомления (Android 13+). */
+    fun notifAsked(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_NOTIF_ASKED, false)
+
+    fun setNotifAsked(context: Context, asked: Boolean) {
+        prefs(context).edit().putBoolean(KEY_NOTIF_ASKED, asked).apply()
     }
 
     // ------------------------------------------------------------ выборки

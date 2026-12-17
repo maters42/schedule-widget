@@ -35,9 +35,17 @@ class ScheduleRowFactory(private val context: Context) :
     override fun onDataSetChanged() {
         now = TimeUtils.nowMinutes()
         style = WidgetStyle.of(ScheduleRepository.style(context))
-        lessons = runCatching {
-            ScheduleRepository.lessonsForDay(context, TimeUtils.todayIsoDay())
-        }.getOrDefault(emptyList())
+        // Данные приходят снимком из WidgetUpdater: список и шапка виджета
+        // всегда показывают одно и то же. Репозиторий читаем только если
+        // снимка ещё нет (например, процесс перезапущен хостом).
+        val snapshot = WidgetData.snapshot
+        lessons = if (snapshot.isNotEmpty()) {
+            snapshot
+        } else {
+            runCatching {
+                ScheduleRepository.lessonsForDay(context, TimeUtils.todayIsoDay())
+            }.getOrDefault(emptyList())
+        }
     }
 
     override fun onDestroy() {

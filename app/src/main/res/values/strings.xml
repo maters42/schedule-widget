@@ -78,4 +78,44 @@
     <string name="style_material_desc">Material 3: светлые тональные карточки, крупные радиусы, pill-чипы.</string>
     <string name="show_time_title">Часы в виджете</string>
     <string name="show_time_summary">Показывать текущее время на главном экране</string>
+
+    <!-- Уведомления -->
+    <string name="channel_status">Текущая пара</string>
+    <string name="channel_status_desc">Постоянное уведомление: что идёт сейчас и что дальше</string>
+    <string name="channel_reminder">Напоминания о парах</string>
+    <string name="channel_reminder_desc">Предупреждение за несколько минут до начала пары</string>
+    <string name="status_now">Сейчас: %1$s</string>
+    <string name="status_next">Дальше: %1$s</string>
+    <string name="status_left">осталось %1$s</string>
+    <string name="status_in">через %1$s</string>
+    <string name="status_tomorrow">Завтра в %1$s: %2$s</string>
+    <string name="reminder_title">Через %1$d мин: %2$s</string>
+    <string name="settings_title">Уведомления</string>
+    <string name="settings_subtitle">Приложение может подсказывать, что идёт сейчас, и напоминать о начале пары.</string>
+    <string name="status_notif_title">Постоянное уведомление</string>
+    <string name="status_notif_summary">Показывать текущую или следующую пару в шторке</string>
+    <string name="reminders_title">Напоминать о начале пары</string>
+    <string name="reminders_summary">Уведомление за несколько минут до пары</string>
+    <string name="reminder_lead">За сколько минут</string>
+    <string name="minutes_value">%1$d мин</string>
+    <string name="notif_permission_needed">Разрешите уведомления, чтобы получать напоминания</string>
+    <string name="notif_permission_denied">Уведомления запрещены. Откройте настройки системы и разрешите их для приложения.</string>
+    <string name="open_settings">Открыть настройки</string>
+
+    <!-- Бэкап -->
+    <string name="backup_export">Экспорт расписания (.json)</string>
+    <string name="backup_import">Импорт расписания (.json)</string>
+    <string name="backup_failed">Не удалось сохранить файл</string>
+    <string name="backup_export_done">Расписание сохранено</string>
+    <string name="backup_import_done">Загружено пар: %1$d</string>
+    <string name="backup_import_failed">Не удалось прочитать файл</string>
+    <string name="backup_replace_question">Заменить текущее расписание данными из файла?</string>
+
+    <!-- Расписание: статус ближайшей пары -->
+    <string name="now_title">Сейчас идёт</string>
+    <string name="next_title">Следующая пара</string>
+    <string name="free_now">Сейчас пары нет</string>
+    <string name="all_week">Вся неделя</string>
+    <string name="shortcut_add">Новая пара</string>
+    <string name="shortcut_import">Импорт .xlsx</string>
 </resources>

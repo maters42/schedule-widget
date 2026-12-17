@@ -1,8 +1,11 @@
 package com.astra.schedule
 
 import android.app.TimePickerDialog
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
@@ -20,8 +23,11 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.astra.schedule.data.Lesson
+import com.astra.schedule.data.ScheduleBackup
 import com.astra.schedule.data.ScheduleRepository
 import com.astra.schedule.data.UiStyle
+import com.astra.schedule.notify.LessonNotifier
+import com.astra.schedule.notify.ReminderScheduler
 import com.astra.schedule.ui.LessonAdapter
 import com.astra.schedule.util.ScheduleParser
 import com.astra.schedule.util.TimeUtils
@@ -36,6 +42,8 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
@@ -49,6 +57,8 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PAGE = "page"
+        const val ACTION_NEW_LESSON = "com.astra.schedule.NEW_LESSON"
+        const val ACTION_IMPORT_XLSX = "com.astra.schedule.IMPORT_XLSX"
     }
 
     private lateinit var adapter: LessonAdapter
@@ -92,9 +102,48 @@ class MainActivity : AppCompatActivity() {
     private var lastLessons: List<Lesson> = emptyList()
     private var suppressAuto = false
 
+    // -------- карточка «сейчас / следующая пара»
+    private lateinit var statusLabel: TextView
+    private lateinit var statusSubject: TextView
+    private lateinit var statusMeta: TextView
+    private lateinit var statusProgress: LinearProgressIndicator
+
+    // -------- уведомления
+    private lateinit var switchStatusNotif: SwitchMaterial
+    private lateinit var switchReminders: SwitchMaterial
+    private lateinit var reminderLeadBox: View
+    private lateinit var sliderReminderLead: Slider
+    private lateinit var txtReminderLead: TextView
+    private var pendingNotifAction: (() -> Unit)? = null
+
     private val pickXlsx = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) loadXlsx(uri)
     }
+
+    private val pickBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importBackup(uri)
+    }
+
+    private val createBackup = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) exportBackup(uri)
+    }
+
+    private val askNotifPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            ScheduleRepository.setNotifAsked(this, true)
+            val action = pendingNotifAction
+            pendingNotifAction = null
+            if (granted) {
+                action?.invoke()
+            } else {
+                // Разрешение не дали — возвращаем переключатели в реальное состояние.
+                switchStatusNotif.isChecked = false
+                switchReminders.isChecked = false
+                Toast.makeText(this, R.string.notif_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(themeRes(ScheduleRepository.style(this)))
@@ -108,6 +157,10 @@ class MainActivity : AppCompatActivity() {
         headerSubtitle = findViewById(R.id.header_subtitle)
         emptyView = findViewById(R.id.empty_view)
         dayChips = findViewById(R.id.day_chips)
+        statusLabel = findViewById(R.id.status_label)
+        statusSubject = findViewById(R.id.status_subject)
+        statusMeta = findViewById(R.id.status_meta)
+        statusProgress = findViewById(R.id.status_progress)
 
         adapter = LessonAdapter(
             onClick = { showLessonDialog(it) },
@@ -124,6 +177,7 @@ class MainActivity : AppCompatActivity() {
 
         bindImportPage()
         bindStylePage()
+        bindNotificationSettings()
         bindBottomNav()
         setupWeekBar()
         applyTypography()
@@ -132,6 +186,34 @@ class MainActivity : AppCompatActivity() {
         refresh()
         updateWidget()
         restorePage(savedInstanceState)
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Ярлыки приложения и переход из уведомления. */
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null) return
+        when (intent.action) {
+            ACTION_NEW_LESSON -> {
+                bottomNav.selectedItemId = R.id.nav_schedule
+                showLessonDialog(null)
+            }
+            ACTION_IMPORT_XLSX -> bottomNav.selectedItemId = R.id.nav_import
+            else -> {
+                val id = intent.getLongExtra("lesson_id", 0L)
+                if (id <= 0L) return
+                val lesson = ScheduleRepository.load(this).firstOrNull { it.id == id } ?: return
+                selectedDay = lesson.day
+                buildDayChips()
+                refresh()
+                bottomNav.selectedItemId = R.id.nav_schedule
+            }
+        }
     }
 
     override fun onResume() {
@@ -225,6 +307,71 @@ class MainActivity : AppCompatActivity() {
         ScheduleRepository.setStyle(this, style)
         updateWidget()
         recreate()
+    }
+
+    // ============================================================ Уведомления
+
+    private fun bindNotificationSettings() {
+        switchStatusNotif = findViewById(R.id.switch_status_notif)
+        switchReminders = findViewById(R.id.switch_reminders)
+        reminderLeadBox = findViewById(R.id.reminder_lead_box)
+        sliderReminderLead = findViewById(R.id.slider_reminder_lead)
+        txtReminderLead = findViewById(R.id.txt_reminder_lead)
+
+        switchStatusNotif.isChecked = ScheduleRepository.statusNotification(this)
+        switchStatusNotif.setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                ensureNotifPermission {
+                    ScheduleRepository.setStatusNotification(this, true)
+                    LessonNotifier.update(this)
+                }
+            } else {
+                ScheduleRepository.setStatusNotification(this, false)
+                LessonNotifier.update(this)
+            }
+        }
+
+        switchReminders.isChecked = ScheduleRepository.remindersEnabled(this)
+        switchReminders.setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                ensureNotifPermission {
+                    ScheduleRepository.setRemindersEnabled(this, true)
+                    ReminderScheduler.reschedule(this, force = true)
+                    reminderLeadBox.visibility = View.VISIBLE
+                }
+            } else {
+                ScheduleRepository.setRemindersEnabled(this, false)
+                ReminderScheduler.reschedule(this, force = true)
+                reminderLeadBox.visibility = View.GONE
+            }
+        }
+
+        val lead = (((ScheduleRepository.reminderLead(this) + 2) / 5) * 5).coerceIn(5, 60)
+        sliderReminderLead.value = lead.toFloat()
+        txtReminderLead.text = getString(R.string.minutes_value, lead)
+        reminderLeadBox.visibility =
+            if (ScheduleRepository.remindersEnabled(this) && LessonNotifier.canPost(this))
+                View.VISIBLE else View.GONE
+
+        sliderReminderLead.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
+            txtReminderLead.text = getString(R.string.minutes_value, value.toInt())
+            ScheduleRepository.setReminderLead(this, value.toInt())
+            ReminderScheduler.reschedule(this, force = true)
+        }
+    }
+
+    /** Показывает системный запрос уведомлений (Android 13+) и выполняет действие. */
+    private fun ensureNotifPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingNotifAction = action
+            askNotifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            action()
+        }
     }
 
     private fun themeRes(style: UiStyle): Int = when (style) {
@@ -459,6 +606,7 @@ class MainActivity : AppCompatActivity() {
         val lessons = shown.filter { it.day == selectedDay }.sortedBy { it.startMin }
         adapter.items = lessons
         emptyView.visibility = if (lessons.isEmpty()) View.VISIBLE else View.GONE
+        updateStatusCard(shown)
 
         headerSubtitle.text = buildString {
             append(TimeUtils.dayName(selectedDay))
@@ -493,6 +641,92 @@ class MainActivity : AppCompatActivity() {
         WidgetUpdater.refreshAll(this)
     }
 
+    /** Карточка сверху: что идёт сейчас или что будет дальше. */
+    private fun updateStatusCard(shown: List<Lesson>) {
+        val today = TimeUtils.todayIsoDay()
+        val now = TimeUtils.nowMinutes()
+        val todayLessons = shown.filter { it.day == today }.sortedBy { it.startMin }
+        val current = todayLessons.firstOrNull { now >= it.startMin && now < it.endMin }
+        val next = todayLessons.firstOrNull { it.startMin > now }
+
+        val (label, lesson, prefix) = when {
+            current != null -> Triple(getString(R.string.now_title), current, "")
+            next != null -> Triple(
+                getString(R.string.next_title),
+                next,
+                getString(R.string.status_in, TimeUtils.duration(next.startMin - now))
+            )
+            else -> Triple(getString(R.string.free_now), null, "")
+        }
+
+        statusLabel.text = label
+        statusSubject.text = lesson?.subject.orEmpty()
+        statusMeta.text = lesson?.let { l ->
+            buildString {
+                if (prefix.isNotBlank()) append(prefix).append(" · ")
+                append(TimeUtils.range(l.start, l.end))
+                if (l.room.isNotBlank()) append(" · ауд. ").append(l.room)
+                if (l.teacher.isNotBlank()) append(" · ").append(l.teacher)
+            }
+        }.orEmpty()
+
+        if (current != null) {
+            val total = current.durationMin.coerceAtLeast(1)
+            val passed = (now - current.startMin).coerceIn(0, total)
+            statusProgress.visibility = View.VISIBLE
+            statusProgress.progress = passed * 100 / total
+        } else {
+            statusProgress.visibility = View.GONE
+        }
+    }
+
+    // ============================================================ Бэкап
+
+    private fun exportBackup(uri: Uri) {
+        val ok = runCatching {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(ScheduleBackup.toJson(this).toByteArray(Charsets.UTF_8))
+            } ?: throw IllegalStateException("no stream")
+        }.isSuccess
+        Toast.makeText(
+            this,
+            if (ok) R.string.backup_export_done else R.string.backup_failed,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun importBackup(uri: Uri) {
+        val lessons = runCatching {
+            val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: throw IllegalStateException("no stream")
+            ScheduleBackup.fromJson(text)
+        }.getOrNull()
+
+        if (lessons.isNullOrEmpty()) {
+            Toast.makeText(this, R.string.backup_import_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.backup_import)
+            .setMessage(R.string.backup_replace_question)
+            .setPositiveButton(R.string.replace) { _, _ -> applyBackup(lessons, replace = true) }
+            .setNeutralButton(R.string.add) { _, _ -> applyBackup(lessons, replace = false) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun applyBackup(lessons: List<Lesson>, replace: Boolean) {
+        ScheduleBackup.restore(this, lessons, replace)
+        refresh()
+        updateWidget()
+        Toast.makeText(
+            this,
+            getString(R.string.backup_import_done, lessons.size),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
     // ============================================================ Меню
 
     override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
@@ -512,6 +746,17 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_clear -> {
                 confirmClearAll()
+                true
+            }
+            R.id.action_export_backup -> {
+                val name = "schedule-" +
+                    SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time) +
+                    ".json"
+                createBackup.launch(name)
+                true
+            }
+            R.id.action_import_backup -> {
+                pickBackup.launch(arrayOf("application/json", "text/plain", "*/*"))
                 true
             }
             R.id.action_crash_log -> {

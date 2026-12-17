@@ -14,6 +14,14 @@
         android:title="@string/clear_all"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_export_backup"
+        android:title="@string/backup_export"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_import_backup"
+        android:title="@string/backup_import"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_crash_log"
         android:title="@string/crash_log"
         app:showAsAction="never" />
