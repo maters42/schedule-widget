@@ -186,7 +186,8 @@ class MainActivity : AppCompatActivity() {
         val cards = mapOf(
             UiStyle.NOTHING to R.id.card_style_nothing,
             UiStyle.DETROIT to R.id.card_style_detroit,
-            UiStyle.CYBERPUNK to R.id.card_style_cyberpunk
+            UiStyle.CYBERPUNK to R.id.card_style_cyberpunk,
+            UiStyle.MATERIAL to R.id.card_style_material
         )
         for ((style, id) in cards) {
             findViewById<View>(id).setOnClickListener { selectStyle(style) }
@@ -207,7 +208,8 @@ class MainActivity : AppCompatActivity() {
         val styles = mapOf(
             UiStyle.NOTHING to (R.id.card_style_nothing to R.id.style_nothing_check),
             UiStyle.DETROIT to (R.id.card_style_detroit to R.id.style_detroit_check),
-            UiStyle.CYBERPUNK to (R.id.card_style_cyberpunk to R.id.style_cyberpunk_check)
+            UiStyle.CYBERPUNK to (R.id.card_style_cyberpunk to R.id.style_cyberpunk_check),
+            UiStyle.MATERIAL to (R.id.card_style_material to R.id.style_material_check)
         )
         for ((style, pair) in styles) {
             val (cardId, checkId) = pair
@@ -229,6 +231,7 @@ class MainActivity : AppCompatActivity() {
         UiStyle.NOTHING -> R.style.Theme_Schedule
         UiStyle.DETROIT -> R.style.Theme_Schedule_Detroit
         UiStyle.CYBERPUNK -> R.style.Theme_Schedule_Cyberpunk
+        UiStyle.MATERIAL -> R.style.Theme_Schedule_Material
     }
 
     private fun displayFont(style: UiStyle): Typeface = when (style) {
@@ -243,6 +246,8 @@ class MainActivity : AppCompatActivity() {
             ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE,
             Typeface.BOLD
         )
+        // Material 3: Roboto Medium для дисплейных строк, Roboto для текста.
+        UiStyle.MATERIAL -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
     private fun bodyFont(style: UiStyle): Typeface = when (style) {
@@ -250,6 +255,7 @@ class MainActivity : AppCompatActivity() {
         UiStyle.DETROIT -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
         UiStyle.CYBERPUNK ->
             ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+        UiStyle.MATERIAL -> Typeface.create("sans-serif", Typeface.NORMAL)
     }
 
     /** Шрифты стиля: display — заголовки/время, body — вторичный текст. */
@@ -266,6 +272,7 @@ class MainActivity : AppCompatActivity() {
             R.id.style_nothing_name,
             R.id.style_detroit_name,
             R.id.style_cyberpunk_name,
+            R.id.style_material_name,
             R.id.style_show_time_title
         )
         val bodyIds = listOf(
@@ -274,6 +281,7 @@ class MainActivity : AppCompatActivity() {
             R.id.style_nothing_desc,
             R.id.style_detroit_desc,
             R.id.style_cyberpunk_desc,
+            R.id.style_material_desc,
             R.id.style_show_time_summary
         )
         displayIds.forEach { findViewById<TextView>(it).typeface = display }
@@ -288,12 +296,13 @@ class MainActivity : AppCompatActivity() {
         header.text = when (style) {
             UiStyle.DETROIT -> rawTitle.uppercase()
             UiStyle.CYBERPUNK -> "// ${rawTitle.uppercase()}"
-            UiStyle.NOTHING -> rawTitle
+            UiStyle.NOTHING, UiStyle.MATERIAL -> rawTitle
         }
         header.letterSpacing = when (style) {
             UiStyle.NOTHING -> 0.01f
             UiStyle.DETROIT -> 0.1f
             UiStyle.CYBERPUNK -> 0.04f
+            UiStyle.MATERIAL -> 0f
         }
         // Неоновое свечение заголовка — только в Cyberpunk.
         if (style == UiStyle.CYBERPUNK) {
@@ -322,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         UiStyle.NOTHING -> 20f
         UiStyle.DETROIT -> 0f
         UiStyle.CYBERPUNK -> 0f
+        UiStyle.MATERIAL -> 16f
     }
 
     /** Значение цветового атрибута активной темы. */
@@ -396,7 +406,8 @@ class MainActivity : AppCompatActivity() {
                 isClickable = true
                 isChipIconVisible = false
                 isCheckedIconVisible = false
-                isAllCaps = ScheduleRepository.style(this@MainActivity) != UiStyle.NOTHING
+                isAllCaps = ScheduleRepository.style(this@MainActivity) == UiStyle.DETROIT ||
+                    ScheduleRepository.style(this@MainActivity) == UiStyle.CYBERPUNK
                 chipStrokeWidth = dp(1f)
                 chipStrokeColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_stroke)
                 chipBackgroundColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_bg)

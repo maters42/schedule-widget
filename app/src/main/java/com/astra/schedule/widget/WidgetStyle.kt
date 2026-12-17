@@ -30,7 +30,11 @@ internal class WidgetStyle(
     /** Аудитория в квадратных скобках: «[АУД. 305]». */
     val bracketRoom: Boolean = false,
     /** Два «глитч»-TextClock со сдвигом под основными часами. */
-    val ghostClock: Boolean = false
+    val ghostClock: Boolean = false,
+    /** Номер строки в списке (терминальная нумерация «01», «02»…). */
+    val numberedRows: Boolean = false,
+    /** Заголовок шапки капсом (в Material You — обычный регистр). */
+    val titleUppercase: Boolean = true
 ) {
     companion object {
         fun of(style: UiStyle): WidgetStyle = when (style) {
@@ -58,7 +62,8 @@ internal class WidgetStyle(
                 barPast = R.drawable.widget_bar_past_detroit,
                 rowPlain = R.drawable.widget_row_plain_detroit,
                 rowCurrent = R.drawable.widget_row_current_detroit,
-                titlePrefix = ""
+                titlePrefix = "",
+                uppercase = true
             )
             UiStyle.CYBERPUNK -> WidgetStyle(
                 layout = R.layout.widget_schedule_cyber,
@@ -74,7 +79,22 @@ internal class WidgetStyle(
                 titlePrefix = "// ",
                 uppercase = true,
                 bracketRoom = true,
-                ghostClock = true
+                ghostClock = true,
+                numberedRows = true
+            )
+            UiStyle.MATERIAL -> WidgetStyle(
+                layout = R.layout.widget_schedule_material,
+                rowLayout = R.layout.widget_row_material,
+                text = R.color.material_text,
+                textSecondary = R.color.material_text_secondary,
+                textPast = R.color.material_text_past,
+                accent = R.color.material_accent,
+                bar = R.drawable.widget_bar_material,
+                barPast = R.drawable.widget_bar_past_material,
+                rowPlain = R.drawable.widget_row_plain_material,
+                rowCurrent = R.drawable.widget_row_current_material,
+                titlePrefix = "",
+                titleUppercase = false
             )
         }
     }

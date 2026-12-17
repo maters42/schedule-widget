@@ -50,4 +50,22 @@
     <color name="cyber_accent3">#FF2B4D</color>
     <color name="cyber_current_bg">#0C1A1D</color>
     <color name="cyber_stroke">#1A3A40</color>
+
+    <!-- Material You: светлая пастельная схема Material 3 (baseline purple).
+         Тона — surface / surfaceContainer / secondaryContainer из M3. -->
+    <color name="material_bg">#FEF7FF</color>
+    <color name="material_surface">#FFFFFF</color>
+    <color name="material_card">#FFFFFF</color>
+    <color name="material_container">#EADDFF</color>
+    <color name="material_row_bg">#F3EDF7</color>
+    <color name="material_text">#1D1B20</color>
+    <color name="material_text_secondary">#49454F</color>
+    <color name="material_text_tertiary">#79747E</color>
+    <color name="material_text_past">#B0AAB8</color>
+    <color name="material_accent">#6750A4</color>
+    <color name="material_on_container">#21005D</color>
+    <color name="material_current_bg">#E8DEF8</color>
+    <color name="material_on_current">#1D192B</color>
+    <color name="material_stroke">#CAC4D0</color>
+    <color name="material_divider">#E7E0EC</color>
 </resources>

@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/detroit_current_bg" />
-    <corners android:radius="0dp" />
-    <stroke android:width="1dp" android:color="@color/detroit_accent" />
-</shape>
+<!-- Текущая пара в Detroit: тёмная плашка с янтарной обводкой. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/detroit_current_bg" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/detroit_accent" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top|right"
+        android:height="2dp"
+        android:right="4dp"
+        android:top="4dp"
+        android:width="10dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/detroit_accent" />
+        </shape>
+    </item>
+</layer-list>

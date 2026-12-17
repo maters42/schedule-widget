@@ -1,22 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Строка Cyberpunk: номер, неоновая засечка, капс, [аудитория]. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_row_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/widget_row_plain_cyber"
     android:orientation="horizontal"
-    android:paddingStart="7dp"
+    android:paddingStart="6dp"
     android:paddingTop="5dp"
     android:paddingEnd="7dp"
     android:paddingBottom="5dp">
 
     <TextView
+        android:id="@+id/row_index"
+        android:layout_width="16dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:fontFamily="@font/jetbrains_mono"
+        android:gravity="top|end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:paddingTop="2dp"
+        android:text="01"
+        android:textColor="@color/cyber_accent2"
+        android:textSize="8sp" />
+
+    <TextView
         android:id="@+id/row_bar"
         android:layout_width="2dp"
         android:layout_height="match_parent"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="7dp"
         android:background="@drawable/widget_bar_cyber"
-        android:minHeight="30dp" />
+        android:minHeight="32dp" />
 
     <LinearLayout
         android:layout_width="0dp"

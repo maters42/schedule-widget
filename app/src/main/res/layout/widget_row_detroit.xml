@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Строка Detroit: янтарная засечка, капс, тонкая линия снизу. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_row_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/widget_row_plain_detroit"
     android:orientation="horizontal"
-    android:paddingStart="7dp"
-    android:paddingTop="5dp"
-    android:paddingEnd="7dp"
-    android:paddingBottom="5dp">
+    android:paddingStart="8dp"
+    android:paddingTop="7dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="7dp">
 
     <TextView
         android:id="@+id/row_bar"
-        android:layout_width="4dp"
+        android:layout_width="3dp"
         android:layout_height="match_parent"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="9dp"
         android:background="@drawable/widget_bar_detroit"
-        android:minHeight="28dp" />
+        android:minHeight="30dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -30,18 +31,19 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/russo_one"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:text="Математика"
+            android:text="МАТЕМАТИКА"
             android:textColor="@color/detroit_text"
-            android:textSize="11sp" />
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/row_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/russo_one"
-            android:letterSpacing="0.02"
+            android:fontFamily="sans-serif-condensed"
+            android:letterSpacing="0.04"
             android:maxLines="1"
             android:text="09:00–10:30 · 1 ч 30 мин"
             android:textColor="@color/detroit_text_secondary"
@@ -52,8 +54,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/russo_one"
-            android:letterSpacing="0.06"
+            android:fontFamily="sans-serif-condensed"
+            android:letterSpacing="0.1"
             android:maxLines="1"
             android:text="АУД. 305"
             android:textColor="@color/detroit_accent"

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Виджет Cyberpunk 2077: терминал с HUD-рамкой, сканлайнами,
+  глитч-часами, нумерацией строк и капсом.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -6,18 +10,47 @@
     android:background="@drawable/widget_bg_cyber"
     android:orientation="vertical"
     android:paddingStart="12dp"
-    android:paddingTop="10dp"
+    android:paddingTop="8dp"
     android:paddingEnd="12dp"
     android:paddingBottom="8dp">
+
+    <!-- Служебная строка терминала. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/jetbrains_mono"
+            android:letterSpacing="0.12"
+            android:maxLines="1"
+            android:text="SYS//SCHEDULE"
+            android:textColor="@color/cyber_text_tertiary"
+            android:textSize="7sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jetbrains_mono"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:text="● REC"
+            android:textColor="@color/cyber_accent3"
+            android:textSize="7sp" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <!-- Глитч-часы: циановый и красный «призраки» со сдвигом под жёлтым временем. -->
+        <!-- Глитч-часы: циановый и красный «призраки» со сдвигом. -->
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
@@ -93,13 +126,14 @@
                 android:id="@+id/widget_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/widget_pill_cyber"
                 android:fontFamily="@font/jetbrains_mono"
-                android:paddingStart="6dp"
-                android:paddingTop="1dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="1dp"
+                android:letterSpacing="0.04"
+                android:paddingStart="7dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="2dp"
                 android:text="−25 МИН"
                 android:textColor="@color/cyber_bg"
                 android:textSize="9sp"
@@ -110,7 +144,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="7dp"
+        android:layout_marginTop="6dp"
         android:background="@color/cyber_stroke"
         android:orientation="vertical" />
 

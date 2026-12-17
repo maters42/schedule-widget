@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_detroit"
     android:orientation="vertical"
-    android:paddingStart="8dp"
-    android:paddingTop="9dp"
-    android:paddingEnd="8dp"
+    android:paddingStart="9dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="9dp"
     android:paddingBottom="6dp">
 
     <LinearLayout
@@ -22,10 +22,9 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/russo_one"
             android:includeFontPadding="false"
-            android:letterSpacing="0.02"
             android:text="14:27"
             android:textColor="@color/detroit_text"
-            android:textSize="14sp" />
+            android:textSize="15sp" />
 
         <TextView
             android:layout_width="0dp"
@@ -43,9 +42,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="5dp"
         android:background="@color/detroit_stroke"
-        android:orientation="vertical" />
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="20dp"
+            android:layout_height="1dp"
+            android:background="@color/detroit_accent"
+            android:orientation="vertical" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -68,7 +74,7 @@
             android:ellipsize="end"
             android:fontFamily="@font/russo_one"
             android:maxLines="1"
-            android:text="Матан"
+            android:text="МАТАН"
             android:textColor="@color/detroit_text"
             android:textSize="9sp" />
     </LinearLayout>
@@ -78,10 +84,10 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="9dp"
         android:ellipsize="end"
-        android:fontFamily="@font/russo_one"
-        android:letterSpacing="0.06"
+        android:fontFamily="sans-serif-condensed"
+        android:letterSpacing="0.1"
         android:maxLines="1"
         android:text="АУД. 305"
         android:textColor="@color/detroit_accent"
-        android:textSize="8sp" />
+        android:textSize="7sp" />
 </LinearLayout>

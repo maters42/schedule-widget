@@ -98,9 +98,10 @@ object WidgetUpdater {
 
         // Шапка: день, неделя и короткая подсказка.
         val week = ScheduleRepository.activeWeek(context)
+        val titleText = "${TimeUtils.dayName(today, short = true)} · $week нед"
         views.setTextViewText(
             R.id.widget_title,
-            style.titlePrefix + "${TimeUtils.dayName(today, short = true)} · $week нед".uppercase()
+            style.titlePrefix + if (style.titleUppercase) titleText.uppercase() else titleText
         )
 
         // Часы — как в обычных виджетах; TextClock сам тикает каждую минуту,

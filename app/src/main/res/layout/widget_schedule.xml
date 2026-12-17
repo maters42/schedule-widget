@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Виджет Nothing: чёрный фон, NDot-часы, красный акцент.
+  NDot оставлен только на крупных часах: в мелких строках списка точечный шрифт
+  нечитаем, а в RemoteViews-списке ещё и ненадёжен. Строки — системным шрифтом.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -10,7 +15,6 @@
     android:paddingEnd="12dp"
     android:paddingBottom="7dp">
 
-    <!-- Шапка: большие часы + день/неделя и подсказка. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -26,9 +30,9 @@
             android:format12Hour="HH:mm"
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
-            android:letterSpacing="0.04"
+            android:letterSpacing="0.02"
             android:textColor="@color/widget_text"
-            android:textSize="28sp" />
+            android:textSize="30sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -43,13 +47,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/nothing_dots"
+                android:fontFamily="sans-serif-condensed"
                 android:gravity="end"
-                android:letterSpacing="0.1"
+                android:letterSpacing="0.18"
                 android:maxLines="1"
                 android:text="СР · 2 НЕД"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/widget_badge"
@@ -57,14 +61,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:background="@drawable/widget_pill"
-                android:paddingStart="7dp"
-                android:paddingTop="1dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="1dp"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.04"
+                android:paddingStart="8dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="2dp"
                 android:text="−25 мин"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -82,8 +87,8 @@
         android:layout_marginTop="2dp"
         android:layout_weight="1"
         android:cacheColorHint="#00000000"
-        android:divider="@color/divider"
-        android:dividerHeight="1dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
         android:fadingEdge="none"
         android:listSelector="@android:color/transparent"
         android:overScrollMode="never"
@@ -97,6 +102,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
+        android:fontFamily="sans-serif-condensed"
         android:maxLines="2"
         android:text="Пар нет"
         android:textColor="@color/widget_text_secondary"

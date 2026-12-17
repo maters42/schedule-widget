@@ -55,11 +55,23 @@ class ScheduleRowFactory(private val context: Context) :
     override fun getLoadingView(): RemoteViews? = null
 
     override fun getViewAt(position: Int): RemoteViews {
+        // Строка всегда возвращается хоть с какими-то данными: если один элемент
+        // не удалось заполнить (например, в layout нет какого-то id), список
+        // всё равно покажет остальные пары, а не пустое место.
         val rv = RemoteViews(context.packageName, style.rowLayout)
-        val row = lessons.getOrNull(position) ?: return rv
+        runCatching { bind(rv, position) }
+        return rv
+    }
+
+    private fun bind(rv: RemoteViews, position: Int) {
+        val row = lessons.getOrNull(position) ?: return
 
         val isCurrent = now >= row.startMin && now < row.endMin
         val isPast = row.endMin <= now
+
+        if (style.numberedRows) {
+            rv.setTextViewText(R.id.row_index, (position + 1).toString().padStart(2, '0'))
+        }
 
         val subject = row.subject.ifBlank { "Пара" }
         rv.setTextViewText(
@@ -86,9 +98,10 @@ class ScheduleRowFactory(private val context: Context) :
             rv.setViewVisibility(R.id.row_room, View.GONE)
         } else {
             rv.setViewVisibility(R.id.row_room, View.VISIBLE)
+            val roomLabel = if (style.uppercase) roomText.uppercase() else roomText
             rv.setTextViewText(
                 R.id.row_room,
-                if (style.bracketRoom) "[${roomText.uppercase()}]" else roomText
+                if (style.bracketRoom) "[$roomLabel]" else roomLabel
             )
         }
 
@@ -116,6 +129,5 @@ class ScheduleRowFactory(private val context: Context) :
                 putExtra("lesson_id", row.id)
             }
         )
-        return rv
     }
 }

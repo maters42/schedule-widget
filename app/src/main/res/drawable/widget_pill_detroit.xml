@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Плашка Detroit: острый янтарный прямоугольник, без радиусов. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/detroit_accent" />
-    <corners android:radius="0dp" />
 </shape>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Превью виджета Nothing (previewLayout в schedule_widget_info.xml). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_preview_root"
     android:layout_width="match_parent"
@@ -22,10 +23,10 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/nothing_dots"
             android:includeFontPadding="false"
-            android:letterSpacing="0.04"
+            android:letterSpacing="0.02"
             android:text="14:27"
             android:textColor="@color/widget_text"
-            android:textSize="28sp" />
+            android:textSize="30sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -38,25 +39,25 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nothing_dots"
-                android:letterSpacing="0.1"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.18"
                 android:text="СР · 2 НЕД"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/widget_pill"
-                android:paddingStart="7dp"
-                android:paddingTop="1dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="1dp"
+                android:fontFamily="sans-serif-condensed"
+                android:paddingStart="8dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="2dp"
                 android:text="−25 мин"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
 

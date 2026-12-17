@@ -8,7 +8,8 @@ package com.astra.schedule.data
 enum class UiStyle(val id: String) {
     NOTHING("nothing"),
     DETROIT("detroit"),
-    CYBERPUNK("cyberpunk");
+    CYBERPUNK("cyberpunk"),
+    MATERIAL("material");
 
     companion object {
         fun fromId(id: String?): UiStyle =

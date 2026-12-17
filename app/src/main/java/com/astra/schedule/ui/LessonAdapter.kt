@@ -56,6 +56,7 @@ class LessonAdapter(
         val lesson = items[position]
         val context = holder.itemView.context
         val cyber = style == UiStyle.CYBERPUNK
+        val material = style == UiStyle.MATERIAL
 
         holder.start.typeface = displayTypeface
         // В Nothing точечный шрифт — только для крупных строк: мелочь читается системным.
@@ -77,7 +78,7 @@ class LessonAdapter(
             if (cyber) 0x5500F0FF else 0
         )
         holder.start.setTextColor(
-            attrColor(context, if (cyber) R.attr.uiAccent else R.attr.uiText)
+            attrColor(context, if (cyber || material) R.attr.uiAccent else R.attr.uiText)
         )
 
         val meta = buildString {
@@ -115,6 +116,7 @@ class LessonAdapter(
             UiStyle.NOTHING -> dp(context, 18f)
             UiStyle.DETROIT -> dp(context, 2f)
             UiStyle.CYBERPUNK -> 0f
+            UiStyle.MATERIAL -> dp(context, 20f)
         }
         holder.itemView.alpha = if (isPast) 0.55f else 1f
 

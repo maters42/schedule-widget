@@ -112,4 +112,44 @@
         <item name="android:windowBackground">@color/cyber_bg</item>
         <item name="android:colorBackground">@color/cyber_bg</item>
     </style>
+
+    <!-- Material You: светлая схема Material 3, крупные радиусы, тональные
+         контейнеры и pill-чипы. -->
+    <style name="Theme.Schedule.Material" parent="Theme.Material3.Light.NoActionBar">
+        <item name="uiBg">@color/material_bg</item>
+        <item name="uiCard">@color/material_card</item>
+        <item name="uiStroke">@color/material_stroke</item>
+        <item name="uiText">@color/material_text</item>
+        <item name="uiTextSecondary">@color/material_text_secondary</item>
+        <item name="uiTextTertiary">@color/material_text_tertiary</item>
+        <item name="uiAccent">@color/material_accent</item>
+        <item name="uiCurrent">@color/material_current_bg</item>
+        <item name="uiChipOn">@color/material_container</item>
+        <item name="uiOnChip">@color/material_on_container</item>
+
+        <item name="uiRadiusCard">26dp</item>
+        <item name="uiRadiusSmall">22dp</item>
+        <item name="uiHeaderBg">@drawable/bg_header_material</item>
+        <item name="uiScreenBg">@drawable/bg_screen_material</item>
+
+        <item name="colorPrimary">@color/material_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/material_container</item>
+        <item name="colorOnPrimaryContainer">@color/material_on_container</item>
+        <item name="colorSecondary">#625B71</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">@color/material_current_bg</item>
+        <item name="colorOnSecondaryContainer">@color/material_on_current</item>
+        <item name="colorSurface">@color/material_bg</item>
+        <item name="colorOnSurface">@color/material_text</item>
+        <item name="colorSurfaceVariant">#E7E0EC</item>
+        <item name="colorOnSurfaceVariant">@color/material_text_secondary</item>
+        <item name="colorOutline">#79747E</item>
+        <item name="colorOutlineVariant">@color/material_stroke</item>
+        <item name="android:statusBarColor">@color/material_bg</item>
+        <item name="android:navigationBarColor">@color/material_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/material_bg</item>
+        <item name="android:colorBackground">@color/material_bg</item>
+    </style>
 </resources>

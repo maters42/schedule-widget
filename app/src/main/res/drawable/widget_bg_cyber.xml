@@ -59,4 +59,25 @@
             <solid android:color="@color/cyber_accent2" />
         </shape>
     </item>
+    <!-- Красные «предупреждающие» засечки. -->
+    <item
+        android:gravity="top|right"
+        android:height="2dp"
+        android:right="6dp"
+        android:top="6dp"
+        android:width="12dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/cyber_accent3" />
+        </shape>
+    </item>
+    <item
+        android:bottom="6dp"
+        android:gravity="bottom|left"
+        android:height="2dp"
+        android:left="6dp"
+        android:width="12dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/cyber_accent3" />
+        </shape>
+    </item>
 </layer-list>

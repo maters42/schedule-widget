@@ -74,6 +74,8 @@
     <string name="style_detroit_desc">Промышленный контраст, прямые углы, янтарный акцент, Russo One.</string>
     <string name="style_cyberpunk">Cyberpunk</string>
     <string name="style_cyberpunk_desc">Терминал: кислотный жёлтый, циан, глитч-часы и сканлайны.</string>
+    <string name="style_material">Material You</string>
+    <string name="style_material_desc">Material 3: светлые тональные карточки, крупные радиусы, pill-чипы.</string>
     <string name="show_time_title">Часы в виджете</string>
     <string name="show_time_summary">Показывать текущее время на главном экране</string>
 </resources>
