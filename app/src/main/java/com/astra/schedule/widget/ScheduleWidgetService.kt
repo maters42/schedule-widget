@@ -61,7 +61,11 @@ class ScheduleRowFactory(private val context: Context) :
         val isCurrent = now >= row.startMin && now < row.endMin
         val isPast = row.endMin <= now
 
-        rv.setTextViewText(R.id.row_main, row.subject.ifBlank { "Пара" })
+        val subject = row.subject.ifBlank { "Пара" }
+        rv.setTextViewText(
+            R.id.row_main,
+            if (style.uppercase) subject.uppercase() else subject
+        )
         rv.setTextViewText(
             R.id.row_info,
             TimeUtils.range(row.start, row.end) + " · " + TimeUtils.duration(row.durationMin)
@@ -82,7 +86,10 @@ class ScheduleRowFactory(private val context: Context) :
             rv.setViewVisibility(R.id.row_room, View.GONE)
         } else {
             rv.setViewVisibility(R.id.row_room, View.VISIBLE)
-            rv.setTextViewText(R.id.row_room, roomText)
+            rv.setTextViewText(
+                R.id.row_room,
+                if (style.bracketRoom) "[${roomText.uppercase()}]" else roomText
+            )
         }
 
         val mainColor = context.getColor(if (isPast) style.textPast else style.text)

@@ -5,10 +5,10 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_cyber"
     android:orientation="vertical"
-    android:paddingStart="8dp"
+    android:paddingStart="9dp"
     android:paddingTop="9dp"
     android:paddingEnd="8dp"
-    android:paddingBottom="6dp">
+    android:paddingBottom="7dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,16 +17,48 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <FrameLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/jetbrains_mono"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.04"
-            android:text="14:27"
-            android:textColor="@color/cyber_accent"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:includeFontPadding="false"
+                android:text="14:27"
+                android:textColor="#8C00F0FF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:translationX="-1dp"
+                android:translationY="1dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:includeFontPadding="false"
+                android:text="14:27"
+                android:textColor="#70FF2B4D"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:translationX="1dp"
+                android:translationY="-1dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:includeFontPadding="false"
+                android:shadowColor="#99FCEE0A"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="6"
+                android:text="14:27"
+                android:textColor="@color/cyber_accent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="0dp"
@@ -34,7 +66,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/jetbrains_mono"
             android:gravity="end"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.06"
             android:maxLines="1"
             android:text="//СР"
             android:textColor="@color/cyber_text_secondary"
@@ -51,12 +83,12 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <LinearLayout
-            android:layout_width="3dp"
+            android:layout_width="2dp"
             android:layout_height="15dp"
             android:background="@drawable/widget_bar_cyber"
             android:orientation="vertical" />
@@ -69,7 +101,11 @@
             android:ellipsize="end"
             android:fontFamily="@font/jetbrains_mono"
             android:maxLines="1"
-            android:text="Матан"
+            android:shadowColor="#5500F0FF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="4"
+            android:text="МАТАН"
             android:textColor="@color/cyber_text"
             android:textSize="9sp"
             android:textStyle="bold" />
@@ -78,12 +114,12 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="9dp"
+        android:layout_marginStart="8dp"
         android:ellipsize="end"
         android:fontFamily="@font/jetbrains_mono"
         android:maxLines="1"
-        android:text="ауд. 305"
+        android:text="[АУД. 305]"
         android:textColor="@color/cyber_accent2"
-        android:textSize="8sp"
+        android:textSize="7sp"
         android:textStyle="bold" />
 </LinearLayout>

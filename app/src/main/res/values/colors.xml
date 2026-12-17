@@ -38,15 +38,16 @@
     <color name="detroit_current_bg">#241E08</color>
     <color name="detroit_stroke">#3A3A3A</color>
 
-    <!-- Cyberpunk: фиолетовая ночь + неон -->
-    <color name="cyber_bg">#07040F</color>
-    <color name="cyber_card">#100A1E</color>
-    <color name="cyber_text">#EDE9FF</color>
-    <color name="cyber_text_secondary">#9C93C0</color>
-    <color name="cyber_text_past">#4E476B</color>
-    <color name="cyber_text_tertiary">#655C86</color>
-    <color name="cyber_accent">#00E5FF</color>
-    <color name="cyber_accent2">#FF2E97</color>
-    <color name="cyber_current_bg">#111A33</color>
-    <color name="cyber_stroke">#2C1B54</color>
+    <!-- Cyberpunk: почти чёрный «терминал», кислотный жёлтый, циан и красный. -->
+    <color name="cyber_bg">#05070A</color>
+    <color name="cyber_card">#0A1013</color>
+    <color name="cyber_text">#EAF6F7</color>
+    <color name="cyber_text_secondary">#86A2A7</color>
+    <color name="cyber_text_past">#3C484C</color>
+    <color name="cyber_text_tertiary">#58737A</color>
+    <color name="cyber_accent">#FCEE0A</color>
+    <color name="cyber_accent2">#00F0FF</color>
+    <color name="cyber_accent3">#FF2B4D</color>
+    <color name="cyber_current_bg">#0C1A1D</color>
+    <color name="cyber_stroke">#1A3A40</color>
 </resources>

@@ -55,10 +55,13 @@ class LessonAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val lesson = items[position]
         val context = holder.itemView.context
+        val cyber = style == UiStyle.CYBERPUNK
 
         holder.start.typeface = displayTypeface
-        holder.end.typeface = displayTypeface
-        holder.duration.typeface = displayTypeface
+        // В Nothing точечный шрифт — только для крупных строк: мелочь читается системным.
+        val smallTypeface = if (style == UiStyle.NOTHING) bodyTypeface else displayTypeface
+        holder.end.typeface = smallTypeface
+        holder.duration.typeface = smallTypeface
         holder.subject.typeface = displayTypeface
         holder.meta.typeface = bodyTypeface
         holder.type.typeface = bodyTypeface
@@ -66,16 +69,27 @@ class LessonAdapter(
         holder.start.text = lesson.start
         holder.end.text = lesson.end
         holder.duration.text = TimeUtils.duration(lesson.durationMin)
-        holder.subject.text = lesson.subject.ifBlank { "Пара" }
+        val subject = lesson.subject.ifBlank { "Пара" }
+        holder.subject.text = if (cyber) subject.uppercase() else subject
+        holder.subject.setShadowLayer(
+            if (cyber) dp(context, 8f) else 0f,
+            0f, 0f,
+            if (cyber) 0x5500F0FF else 0
+        )
+        holder.start.setTextColor(
+            attrColor(context, if (cyber) R.attr.uiAccent else R.attr.uiText)
+        )
 
         val meta = buildString {
-            if (lesson.room.isNotBlank()) append("ауд. ${lesson.room}")
+            if (lesson.room.isNotBlank()) {
+                append(if (cyber) "[ауд. ${lesson.room}]" else "ауд. ${lesson.room}")
+            }
             if (lesson.teacher.isNotBlank()) {
                 if (isNotEmpty()) append(" · ")
                 append(lesson.teacher)
             }
         }
-        holder.meta.text = meta
+        holder.meta.text = if (cyber) meta.uppercase() else meta
         holder.meta.visibility = if (meta.isBlank()) View.GONE else View.VISIBLE
 
         if (lesson.type.isNotBlank()) {
@@ -100,7 +114,7 @@ class LessonAdapter(
         holder.card.radius = when (style) {
             UiStyle.NOTHING -> dp(context, 18f)
             UiStyle.DETROIT -> dp(context, 2f)
-            UiStyle.CYBERPUNK -> dp(context, 10f)
+            UiStyle.CYBERPUNK -> 0f
         }
         holder.itemView.alpha = if (isPast) 0.55f else 1f
 

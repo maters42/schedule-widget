@@ -105,10 +105,12 @@ object WidgetUpdater {
 
         // Часы — как в обычных виджетах; TextClock сам тикает каждую минуту,
         // поэтому виджет не нужно будить ради смены времени.
-        views.setViewVisibility(
-            R.id.widget_clock,
-            if (showTime) View.VISIBLE else View.GONE
-        )
+        val clockVisibility = if (showTime) View.VISIBLE else View.GONE
+        views.setViewVisibility(R.id.widget_clock, clockVisibility)
+        if (style.ghostClock) {
+            views.setViewVisibility(R.id.widget_clock_cyan, clockVisibility)
+            views.setViewVisibility(R.id.widget_clock_red, clockVisibility)
+        }
 
         val badge: String = when {
             current != null -> "−${(current.endMin - now).coerceAtLeast(0)} мин"
@@ -119,7 +121,10 @@ object WidgetUpdater {
             views.setViewVisibility(R.id.widget_badge, View.GONE)
         } else {
             views.setViewVisibility(R.id.widget_badge, View.VISIBLE)
-            views.setTextViewText(R.id.widget_badge, badge)
+            views.setTextViewText(
+                R.id.widget_badge,
+                if (style.uppercase) badge.uppercase() else badge
+            )
         }
 
         // Текст для пустого списка (setEmptyView показывает его, когда пар нет).
@@ -134,7 +139,10 @@ object WidgetUpdater {
         } else {
             "На сегодня пар больше нет"
         }
-        views.setTextViewText(R.id.widget_empty, emptyText)
+        views.setTextViewText(
+            R.id.widget_empty,
+            if (style.uppercase) emptyText.uppercase() else emptyText
+        )
 
         // Прокручиваемый список пар.
         val adapterIntent = Intent(context, ScheduleWidgetService::class.java).apply {

@@ -69,11 +69,11 @@
     <string name="style_title">Оформление</string>
     <string name="style_subtitle">Стиль применяется к приложению и к виджету на главном экране.</string>
     <string name="style_nothing">Nothing</string>
-    <string name="style_nothing_desc">Монохром, точечный шрифт Handjet, красный акцент.</string>
+    <string name="style_nothing_desc">Монохром, точечная матрица NDot, красный акцент.</string>
     <string name="style_detroit">Detroit</string>
     <string name="style_detroit_desc">Промышленный контраст, прямые углы, янтарный акцент, Russo One.</string>
     <string name="style_cyberpunk">Cyberpunk</string>
-    <string name="style_cyberpunk_desc">Неон на тёмно-фиолетовом, моношрифт JetBrains Mono.</string>
+    <string name="style_cyberpunk_desc">Терминал: кислотный жёлтый, циан, глитч-часы и сканлайны.</string>
     <string name="show_time_title">Часы в виджете</string>
     <string name="show_time_summary">Показывать текущее время на главном экране</string>
 </resources>

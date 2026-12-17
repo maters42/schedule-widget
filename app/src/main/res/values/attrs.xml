@@ -18,4 +18,5 @@
     <attr name="uiRadiusCard" format="dimension" />
     <attr name="uiRadiusSmall" format="dimension" />
     <attr name="uiHeaderBg" format="reference" />
+    <attr name="uiScreenBg" format="reference" />
 </resources>

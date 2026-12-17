@@ -5,5 +5,4 @@
         android:angle="270"
         android:endColor="@color/cyber_accent2"
         android:startColor="@color/cyber_accent" />
-    <corners android:radius="2dp" />
 </shape>

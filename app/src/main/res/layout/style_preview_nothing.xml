@@ -20,25 +20,22 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/handjet"
+            android:fontFamily="@font/nothing_dots"
             android:includeFontPadding="false"
             android:text="14:27"
             android:textColor="@color/widget_text"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/handjet"
             android:gravity="end"
             android:letterSpacing="0.16"
             android:maxLines="1"
             android:text="СР"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="7sp"
-            android:textStyle="bold" />
+            android:textSize="7sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -67,12 +64,11 @@
             android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/handjet"
+            android:fontFamily="@font/nothing_dots"
             android:maxLines="1"
             android:text="Матан"
             android:textColor="@color/widget_text"
-            android:textSize="9sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
@@ -80,7 +76,6 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="7dp"
         android:ellipsize="end"
-        android:fontFamily="@font/handjet"
         android:maxLines="1"
         android:text="ауд. 305"
         android:textColor="@color/widget_accent"

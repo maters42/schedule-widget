@@ -24,7 +24,13 @@ internal class WidgetStyle(
     @DrawableRes val rowPlain: Int,
     @DrawableRes val rowCurrent: Int,
     /** Префикс заголовка: у Cyberpunk это «// », у остальных пусто. */
-    val titlePrefix: String
+    val titlePrefix: String,
+    /** Капс для строк списка и бейджа (терминальный стиль). */
+    val uppercase: Boolean = false,
+    /** Аудитория в квадратных скобках: «[АУД. 305]». */
+    val bracketRoom: Boolean = false,
+    /** Два «глитч»-TextClock со сдвигом под основными часами. */
+    val ghostClock: Boolean = false
 ) {
     companion object {
         fun of(style: UiStyle): WidgetStyle = when (style) {
@@ -65,7 +71,10 @@ internal class WidgetStyle(
                 barPast = R.drawable.widget_bar_past_cyber,
                 rowPlain = R.drawable.widget_row_plain_cyber,
                 rowCurrent = R.drawable.widget_row_current_cyber,
-                titlePrefix = "// "
+                titlePrefix = "// ",
+                uppercase = true,
+                bracketRoom = true,
+                ghostClock = true
             )
         }
     }

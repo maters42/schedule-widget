@@ -29,21 +29,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/handjet"
+            android:fontFamily="@font/nothing_dots"
             android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="Математика"
             android:textColor="@color/widget_text"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/row_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/handjet"
-            android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="09:00–10:30 · 1 ч 30 мин"
             android:textColor="@color/widget_text_secondary"
@@ -54,8 +51,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/handjet"
-            android:letterSpacing="0.02"
             android:maxLines="1"
             android:text="ауд. 305"
             android:textColor="@color/widget_accent"

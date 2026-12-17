@@ -231,17 +231,19 @@ class MainActivity : AppCompatActivity() {
         UiStyle.CYBERPUNK -> R.style.Theme_Schedule_Cyberpunk
     }
 
-    private fun displayFont(style: UiStyle): Typeface = Typeface.create(
-        when (style) {
-            UiStyle.NOTHING ->
-                ResourcesCompat.getFont(this, R.font.handjet) ?: Typeface.DEFAULT_BOLD
-            UiStyle.DETROIT ->
-                ResourcesCompat.getFont(this, R.font.russo_one) ?: Typeface.DEFAULT_BOLD
-            UiStyle.CYBERPUNK ->
-                ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
-        },
-        Typeface.BOLD
-    )
+    private fun displayFont(style: UiStyle): Typeface = when (style) {
+        // Точечная матрица NothingOS: синтетический bold размывает точки.
+        UiStyle.NOTHING ->
+            ResourcesCompat.getFont(this, R.font.nothing_dots) ?: Typeface.DEFAULT_BOLD
+        UiStyle.DETROIT -> Typeface.create(
+            ResourcesCompat.getFont(this, R.font.russo_one) ?: Typeface.DEFAULT_BOLD,
+            Typeface.BOLD
+        )
+        UiStyle.CYBERPUNK -> Typeface.create(
+            ResourcesCompat.getFont(this, R.font.jetbrains_mono) ?: Typeface.MONOSPACE,
+            Typeface.BOLD
+        )
+    }
 
     private fun bodyFont(style: UiStyle): Typeface = when (style) {
         UiStyle.NOTHING -> Typeface.DEFAULT
@@ -280,19 +282,32 @@ class MainActivity : AppCompatActivity() {
         btnWeek.typeface = display
         btnGroup.typeface = display
 
-        // Заголовок шапки: у Detroit — капсом, у Cyberpunk — с «//» как в терминале.
+        // Заголовок шапки: у Detroit — капсом, у Cyberpunk — терминальная строка.
         val header = findViewById<TextView>(R.id.header_title)
         val rawTitle = getString(R.string.header_title)
         header.text = when (style) {
             UiStyle.DETROIT -> rawTitle.uppercase()
-            UiStyle.CYBERPUNK -> "// $rawTitle"
+            UiStyle.CYBERPUNK -> "// ${rawTitle.uppercase()}"
             UiStyle.NOTHING -> rawTitle
         }
         header.letterSpacing = when (style) {
             UiStyle.NOTHING -> 0.01f
             UiStyle.DETROIT -> 0.1f
-            UiStyle.CYBERPUNK -> 0.02f
+            UiStyle.CYBERPUNK -> 0.04f
         }
+        // Неоновое свечение заголовка — только в Cyberpunk.
+        if (style == UiStyle.CYBERPUNK) {
+            header.setTextColor(attrColor(R.attr.uiAccent))
+            header.setShadowLayer(dp(14f), 0f, 0f, 0x99FCEE0A.toInt())
+        } else {
+            header.setTextColor(attrColor(R.attr.uiText))
+            header.setShadowLayer(0f, 0f, 0f, 0)
+        }
+
+        // Заголовок вкладки «Стиль» — тоже как строка терминала.
+        findViewById<TextView>(R.id.style_title).text =
+            if (style == UiStyle.CYBERPUNK) "// ${getString(R.string.style_title).uppercase()}"
+            else getString(R.string.style_title)
 
         // Форма FAB и чипов повторяет геометрию стиля.
         findViewById<ExtendedFloatingActionButton>(R.id.fab).cornerRadius = dp(smallRadius(style)).toInt()
@@ -306,7 +321,7 @@ class MainActivity : AppCompatActivity() {
     private fun smallRadius(style: UiStyle): Float = when (style) {
         UiStyle.NOTHING -> 20f
         UiStyle.DETROIT -> 0f
-        UiStyle.CYBERPUNK -> 8f
+        UiStyle.CYBERPUNK -> 0f
     }
 
     /** Значение цветового атрибута активной темы. */
@@ -381,7 +396,7 @@ class MainActivity : AppCompatActivity() {
                 isClickable = true
                 isChipIconVisible = false
                 isCheckedIconVisible = false
-                isAllCaps = ScheduleRepository.style(this@MainActivity) == UiStyle.DETROIT
+                isAllCaps = ScheduleRepository.style(this@MainActivity) != UiStyle.NOTHING
                 chipStrokeWidth = dp(1f)
                 chipStrokeColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_stroke)
                 chipBackgroundColor = ContextCompat.getColorStateList(this@MainActivity, R.color.chip_bg)
@@ -440,6 +455,8 @@ class MainActivity : AppCompatActivity() {
             append(dateForDay(selectedDay))
             append(" · ")
             append(if (lessons.isEmpty()) "нет пар" else "${lessons.size} ${plural(lessons.size)}")
+        }.let {
+            if (ScheduleRepository.style(this) == UiStyle.CYBERPUNK) "> ${it.uppercase()}" else it
         }
     }
 

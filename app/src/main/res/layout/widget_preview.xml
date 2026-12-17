@@ -20,13 +20,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/handjet"
+            android:fontFamily="@font/nothing_dots"
             android:includeFontPadding="false"
-            android:letterSpacing="0.02"
+            android:letterSpacing="0.04"
             android:text="14:27"
             android:textColor="@color/widget_text"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textSize="28sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -39,19 +38,17 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/handjet"
-                android:letterSpacing="0.14"
+                android:fontFamily="@font/nothing_dots"
+                android:letterSpacing="0.1"
                 android:text="СР · 2 НЕД"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:background="@drawable/widget_pill"
-                android:fontFamily="@font/handjet"
                 android:paddingStart="7dp"
                 android:paddingTop="1dp"
                 android:paddingEnd="7dp"

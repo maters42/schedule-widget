@@ -22,14 +22,13 @@
             android:id="@+id/widget_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/handjet"
+            android:fontFamily="@font/nothing_dots"
             android:format12Hour="HH:mm"
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
-            android:letterSpacing="0.02"
+            android:letterSpacing="0.04"
             android:textColor="@color/widget_text"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textSize="28sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -44,14 +43,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/handjet"
+                android:fontFamily="@font/nothing_dots"
                 android:gravity="end"
-                android:letterSpacing="0.14"
+                android:letterSpacing="0.1"
                 android:maxLines="1"
                 android:text="СР · 2 НЕД"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/widget_badge"
@@ -59,7 +57,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:background="@drawable/widget_pill"
-                android:fontFamily="@font/handjet"
                 android:paddingStart="7dp"
                 android:paddingTop="1dp"
                 android:paddingEnd="7dp"
@@ -100,7 +97,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
-        android:fontFamily="@font/handjet"
         android:maxLines="2"
         android:text="Пар нет"
         android:textColor="@color/widget_text_secondary"
